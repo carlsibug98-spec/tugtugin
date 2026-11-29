@@ -51,7 +51,10 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.NavigationItemIconPosition
+import androidx.compose.material3.ShortNavigationBar
+import androidx.compose.material3.ShortNavigationBarArrangement
 import androidx.compose.material3.ShortNavigationBarDefaults
+import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.WideNavigationRail
@@ -691,6 +694,7 @@ private fun <T> ColumnScope.SlimNavigationBar(
             onSelect = onSelect,
             containerColor = containerColor,
             itemModifier = itemModifier,
+            isCompact = navigationSuiteType == NavigationSuiteType.ShortNavigationBarCompact,
         )
     }
 }
@@ -703,58 +707,43 @@ private fun <T> SlimNavigationBarContent(
     onSelect: (T) -> Unit,
     containerColor: Color,
     itemModifier: @Composable (T) -> Modifier,
+    isCompact: Boolean,
 ) {
-    Row(
+    ShortNavigationBar(
         modifier =
             Modifier
-                .fillMaxWidth()
-                .background(TugtuginColors.NavBar)
+                .background(containerColor)
                 .windowInsetsPadding(ShortNavigationBarDefaults.windowInsets)
-                .height(72.dp)
-                .drawBehind {
-                    drawLine(
-                        color = Color.White.copy(alpha = 0.08f),
-                        start = Offset.Zero,
-                        end = Offset(size.width, 0f),
-                        strokeWidth = 1.dp.toPx(),
-                    )
-                },
-        horizontalArrangement = Arrangement.SpaceEvenly,
-        verticalAlignment = Alignment.CenterVertically,
+                .height(56.dp),
+        containerColor = containerColor,
+        windowInsets = WindowInsets(0),
+        arrangement =
+            if (isCompact) {
+                ShortNavigationBarArrangement.EqualWeight
+            } else {
+                ShortNavigationBarArrangement.Centered
+            },
     ) {
         items.forEach { item ->
             val selected = item.key == selectedKey
-            val contentColor = if (selected) Color.White else TugtuginColors.Sub
-            Column(
-                modifier =
-                    Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .selectable(
-                            selected = selected,
-                            role = Role.Tab,
-                            onClick = { onSelect(item.key) },
-                        ).then(itemModifier(item.key)),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-            ) {
-                Icon(
-                    imageVector = if (selected) item.selectedIcon else item.icon,
-                    contentDescription = null,
-                    tint = contentColor,
-                    modifier = Modifier.size(24.dp),
-                )
-                Spacer(Modifier.height(3.dp))
-                Text(
-                    text = item.label,
-                    color = contentColor,
-                    fontSize = 11.sp,
-                    lineHeight = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+            ShortNavigationBarItem(
+                selected = selected,
+                onClick = { onSelect(item.key) },
+                icon = {
+                    Icon(
+                        imageVector = if (selected) item.selectedIcon else item.icon,
+                        contentDescription = item.label,
+                    )
+                },
+                label = null,
+                iconPosition =
+                    if (isCompact) {
+                        NavigationItemIconPosition.Top
+                    } else {
+                        NavigationItemIconPosition.Start
+                    },
+                modifier = itemModifier(item.key),
+            )
         }
     }
 }

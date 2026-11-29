@@ -1273,12 +1273,11 @@ private fun TrackItem(
                 .tvFocusHighlight(rowShape)
                 .currentSongSemantics(isActive, isPlaying)
                 .cursorContextMenu(contextMenu)
+                .then(dragHandleModifier)
                 .combinedClickable(
                     interactionSource = interactionSource,
                     indication = null,
                     onClick = onClick,
-                    onLongClickLabel = stringResource(Res.string.more_options),
-                    onLongClick = { onEvent(QueueEvent.OpenTrackMenu(track.entryKey, contextMenu.offset)) },
                 ).semantics {
                     contentDescription = trackActionDescription
                     selected = isSelected || isMoving
@@ -1376,7 +1375,7 @@ private fun TrackItem(
                             onMoveToTop = onMoveToTop,
                             onMoveToBottom = onMoveToBottom,
                             modifier = Modifier.size(36.dp),
-                            dragHandleModifier = if (LocalIsTv.current) Modifier else dragHandleModifier,
+                            dragHandleModifier = Modifier,
                         )
                     } else {
                         Spacer(modifier = Modifier.size(36.dp))

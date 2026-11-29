@@ -159,6 +159,7 @@ import com.metrolist.shared.cast.CastState
 import com.metrolist.shared.constants.QueuePeekHeight
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_like
+import com.metrolist.shared.generated.resources.add_to_playlist
 import com.metrolist.shared.generated.resources.album_art
 import com.metrolist.shared.generated.resources.cast
 import com.metrolist.shared.generated.resources.collapse
@@ -669,6 +670,7 @@ fun PlayerScreen(
 
     val playerType = Settings.shared.playerType
     val downloadSongs = platform.rememberSongDownloader()
+    val addToPlaylistSongs = platform.rememberPlaylistAdder()
     val downloadedSongIds = LocalDownloadedSongIds.current
     val displayedSongId = uiState.currentSong?.id
     val isDisplayedSongDownloaded = displayedSongId != null && displayedSongId in downloadedSongIds
@@ -1052,6 +1054,79 @@ fun PlayerScreen(
                                 ),
                             )
                         }
+                    }
+                } else {
+                    emptyList()
+                }
+            val modernMenuActions =
+                if (tugtuginPortraitPlayer) {
+                    buildList {
+                        if (!isListenTogetherGuest && platform.supportsCasting && Settings.shared.isPlayerCastButtonVisible) {
+                            add(
+                                PlayerMenuAction(
+                                    icon = if (castState.isConnected) MetrolistIcons.Filled.Cast else MetrolistIcons.Outlined.Cast,
+                                    title = stringResource(Res.string.cast),
+                                    onClick = {
+                                        showPlayerMenu = false
+                                        openCastDialog()
+                                    },
+                                ),
+                            )
+                        }
+                        if (!isListenTogetherGuest) {
+                            add(
+                                PlayerMenuAction(
+                                    icon = MetrolistIcons.Outlined.Timer,
+                                    title = stringResource(Res.string.sleep_timer),
+                                    onClick = {
+                                        showPlayerMenu = false
+                                        showSleepTimerDialog = true
+                                    },
+                                ),
+                            )
+                        }
+                        add(
+                            PlayerMenuAction(
+                                icon = MetrolistIcons.Outlined.Share,
+                                title = stringResource(Res.string.share),
+                                onClick = {
+                                    showPlayerMenu = false
+                                    shareDisplayedSong()
+                                },
+                            ),
+                        )
+                        add(
+                            PlayerMenuAction(
+                                icon = MetrolistIcons.Outlined.Lyrics,
+                                title = stringResource(Res.string.lyrics),
+                                onClick = {
+                                    showPlayerMenu = false
+                                    viewModel.setLyricsVisible(!uiState.isLyricsVisible)
+                                },
+                            ),
+                        )
+                        uiState.currentSong?.let { song ->
+                            add(
+                                PlayerMenuAction(
+                                    icon = MetrolistIcons.Filled.AddCircle,
+                                    title = stringResource(Res.string.add_to_playlist),
+                                    onClick = {
+                                        showPlayerMenu = false
+                                        addToPlaylistSongs(listOf(song.toSongItem()))
+                                    },
+                                ),
+                            )
+                        }
+                        add(
+                            PlayerMenuAction(
+                                icon = MetrolistIcons.AutoMirrored.Outlined.QueueMusic,
+                                title = stringResource(Res.string.queue),
+                                onClick = {
+                                    showPlayerMenu = false
+                                    openQueueSheet()
+                                },
+                            ),
+                        )
                     }
                 } else {
                     emptyList()
@@ -1492,16 +1567,11 @@ fun PlayerScreen(
                                                     playingFrom = uiState.queueTitle,
                                                     onClose = {
                                                         hapticManager.perform(HapticEvent.PRESS)
-                                                        onClose()
+                                                        viewModel.setLyricsVisible(false)
                                                     },
                                                     onShowMenu = {
                                                         hapticManager.perform(HapticEvent.PRESS)
                                                         showPlayerMenu = true
-                                                    },
-                                                    isLiked = isLiked,
-                                                    onToggleLike = {
-                                                        hapticManager.toggle(!isLiked)
-                                                        toggleDisplayedLike()
                                                     },
                                                     modifier = Modifier.align(Alignment.TopCenter),
                                                 )
@@ -1522,11 +1592,6 @@ fun PlayerScreen(
                                                     onShowMenu = {
                                                         hapticManager.perform(HapticEvent.PRESS)
                                                         showPlayerMenu = true
-                                                    },
-                                                    isLiked = isLiked,
-                                                    onToggleLike = {
-                                                        hapticManager.toggle(!isLiked)
-                                                        toggleDisplayedLike()
                                                     },
                                                     modifier =
                                                         Modifier.padding(
@@ -2231,6 +2296,16 @@ fun PlayerScreen(
                                             )
                                         } else if (playerType == PlayerType.MODERN) {
                                             TugtuginPlayerActions(
+                                                isLiked = isLiked,
+                                                onLikeClick = {
+                                                    Logger.d("Haptics", "Trigger PlayerScreen like click liked=$isLiked")
+                                                    hapticManager.toggle(!isLiked)
+                                                    toggleDisplayedLike()
+                                                },
+                                                onAddToPlaylist = {
+                                                    hapticManager.perform(HapticEvent.PRESS)
+                                                    uiState.currentSong?.let { song -> addToPlaylistSongs(listOf(song.toSongItem())) }
+                                                },
                                                 onDownloadClick = {
                                                     hapticManager.perform(HapticEvent.PRESS)
                                                     downloadDisplayedSong()
@@ -2479,6 +2554,7 @@ fun PlayerScreen(
                                         if (playerType == PlayerType.MODERN && !uiState.isLyricsVisible) {
                                             TugtuginLyricsPreview(
                                                 lyrics = uiState.lyrics,
+                                                currentPosition = viewModel.currentPosition,
                                                 onShowLyrics = { viewModel.setLyricsVisible(true) },
                                                 modifier = Modifier.padding(top = if (inlineModernBottomBar) 22.dp else 16.dp),
                                             )
@@ -2761,7 +2837,7 @@ fun PlayerScreen(
                                 showPlayerMenu = false
                                 showSongDetails = true
                             },
-                            extraActions = landscapeMenuActions,
+                            extraActions = landscapeMenuActions + modernMenuActions,
                         )
                     }
 

@@ -831,7 +831,7 @@ const state={
   sheetTrack:null, selectMode:false, selected:{}, plQuery:'', plSort:'custom', plTracks:[...plTracks],
   libSort:'recents', libGrid:false, settingsSearch:'', setting:null, device:'This phone', privatePl:false, libArtists:{}, artistQ:'', relFilter:'', libQ:'',
   quality:'Automatic', opts:{canvas:true,explicit:false,publicPl:true,gapless:true,autoplay:true,notify:true,cell:false,normalize:false},
-  downloaded:{}, hiddenRecents:{}, recentsCleared:false, customTrack:null, downloadState:'idle', paletteMode:'green',
+  downloaded:{}, hiddenRecents:{}, recentsCleared:false, customTrack:null, downloadState:'idle', paletteMode:'green', likedTracks:{},
   queue:[{t:'Rollercoaster',a:'IV OF SPADES',g:'linear-gradient(160deg,#5b7d4a,#0f1a14)'},{t:'Nagbabalik',a:'Rico Blanco, IV OF SPADES',g:'linear-gradient(160deg,#8a4a2a,#2a140b)'},{t:'Bata, Dahan-Dahan!',a:'IV OF SPADES',g:'linear-gradient(150deg,#ff4d5e,#5c1028)'},{t:'Kabanata',a:'Unique Salonga',g:'linear-gradient(150deg,#f5c96b,#7a4b12)'},{t:'Isang Pag-ibig',a:'IV OF SPADES',g:'linear-gradient(150deg,#3aa7ff,#132a5c)'}]
 };
 let toastTimer=null;
@@ -846,7 +846,7 @@ function trow(x,opts={}){
   return `<div class="trow" ${opts.click?`onclick="${opts.click}"`:''}>
     ${thumb}
     <div class="meta"><div class="t ${opts.playing?'grn':''}">${x.t}</div><div class="s">${opts.playing?'<span class="eq"><i></i><i></i><i></i></span>':''}${x.s}</div></div>
-    <div class="act">${x.st?stateIcon:''}${opts.more===false?'':more(x)}</div>
+    <div class="act">${x.st?stateIcon:''}<button class="ib plain" aria-label="Save to Liked Songs" onclick="event.stopPropagation();toggleTrackLike('${String(x.t||'').replace(/'/g,"\\'")}')" style="color:${state.likedTracks[x.t]?'var(--green)':'var(--sub)'}">${svg(state.likedTracks[x.t]?'heartFill':'heart')}</button>${opts.more===false?'':more(x)}</div>
   </div>`;
 }
 const grp=(title,action='')=>`<div class="grp"><h2 class="h2" style="margin:0;flex:1;min-width:0;font-size:20px;line-height:1.2">${title}</h2>${action}</div>`;
@@ -2190,6 +2190,7 @@ function toggleDownload(){
 }
 function cycleDownloadState(){ state.downloadState=state.downloadState==='idle'?'downloading':state.downloadState==='downloading'?'done':'idle'; render(); }
 function cyclePalette(){ state.paletteMode=state.paletteMode==='green'?'album':'green'; render(); }
+function toggleTrackLike(t){ state.likedTracks[t]=!state.likedTracks[t]; toast(state.likedTracks[t]?'Added to Liked Songs.':'Removed from Liked Songs.'); render(); }
 function toggleReleaseSaved(id){ state.savedReleases[id]=!state.savedReleases[id]; toast(state.savedReleases[id]?'Added to Your Library.':'Removed from Your Library.'); render(); }
 function toggleLyricsOn(){ state.lyricsOn=!state.lyricsOn; render(); }
 function toggleLyricsFull(){ state.lyricsFull=!state.lyricsFull; render(); }
