@@ -1,0 +1,2335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tugtugin — free music, no login, no ads (app mockup)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#121212;
+  --black:#000;
+  --card:#1f1f1f;
+  --card2:#282828;
+  --chip:#2a2a2a;
+  --line:#2f2f2f;
+  --text:#ffffff;
+  --sub:#b3b3b3;
+  --dim:#7f7f7f;
+  --green:#1ed760;
+  --red:#f15e6c;
+  --mini:#4a1f16;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#050505;color:var(--text);font-family:Figtree,"Helvetica Neue",Arial,system-ui,sans-serif;min-height:100vh;display:flex;flex-wrap:wrap;gap:56px;align-items:center;justify-content:center;padding:32px}
+button,input{font-family:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;transition:transform 160ms cubic-bezier(.23,1,.32,1),background-color 160ms ease,color 160ms ease,opacity 160ms ease}
+button:active{transform:scale(.97)}
+.ib{position:relative}
+.ib::after{content:'';position:absolute;inset:-4px;border-radius:50%}
+.screen.enter>*{animation:rise 240ms cubic-bezier(.23,1,.32,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Notes */
+.notes{max-width:300px}
+.notes h3{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:14px}
+.notes ol{padding-left:18px;color:var(--sub);font-size:14px;line-height:1.6}
+.notes li{margin-bottom:10px}
+.notes b{color:var(--text)}
+
+/* Device */
+.device{width:390px;height:844px;background:var(--bg);border-radius:46px;overflow:hidden;position:relative;border:10px solid #1b1b1b;box-shadow:0 40px 90px rgba(0,0,0,.7)}
+.status{position:absolute;top:0;left:0;right:0;height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font-size:14px;font-weight:600;z-index:40}
+.screen{position:absolute;top:44px;bottom:0;left:0;right:0;overflow-y:auto;padding:0 14px 150px;scrollbar-width:none}
+.screen::-webkit-scrollbar,.overlay::-webkit-scrollbar{display:none}
+
+/* Icons */
+.svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.svg.fill{fill:currentColor;stroke:none}
+.svg.check-ic{width:20px;height:20px}
+
+/* Type */
+.h1{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.h2{font-size:22px;font-weight:700;letter-spacing:-.01em;margin:24px 0 12px;display:flex;justify-content:space-between;align-items:center}
+.label{font-size:12px;color:var(--sub)}
+.sub{color:var(--sub);font-size:14px}
+.green{color:var(--green)}
+.red{color:var(--red)}
+
+/* Top bar */
+.top{display:flex;align-items:center;justify-content:space-between;height:52px;gap:8px}
+.ib{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--text);flex-shrink:0}
+.ib.dark{background:rgba(0,0,0,.45)}
+.ib.plain{width:auto}
+@keyframes dspin{to{transform:rotate(360deg)}}
+.dl-spin{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.25);border-top-color:var(--green);animation:dspin .8s linear infinite}
+.act-lyric{font-size:15px;font-weight:700;color:#c9c9c9;margin:18px 0 -6px;line-height:1.3;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#ffb36b,#d6553a);display:grid;place-items:center;font-size:12px;font-weight:700;color:#000;flex-shrink:0}
+
+/* Chips */
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:6px 0 10px}
+.chips::-webkit-scrollbar{display:none}
+.chip{height:32px;padding:0 13px;border-radius:16px;background:var(--chip);color:var(--text);font-size:14px;font-weight:600;white-space:nowrap;flex-shrink:0}
+.chip.on{background:var(--green);color:#000}
+.chip.out{background:none;border:1px solid #6a6a6a}
+.chip.sm{height:28px;font-size:13px;padding:0 11px}
+
+/* Quick grid (Home) */
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+.qcard{display:flex;align-items:center;gap:10px;background:var(--chip);border-radius:6px;height:56px;overflow:hidden;text-align:left;font-size:13px;font-weight:700;color:var(--text)}
+.qcard .thumb{width:56px;height:56px;flex-shrink:0}
+.qcard span{line-height:1.2;padding-right:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* Track rows */
+.trow{display:flex;align-items:center;gap:12px;padding:8px 0;min-height:64px;cursor:pointer;width:100%;text-align:left;background:none}
+.trow .meta{flex:1;min-width:0}
+.t{font-size:16px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)}
+.t.grn{color:var(--green)}
+.s{font-size:14px;color:var(--sub);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
+.trow .act{display:flex;align-items:center;gap:14px;color:var(--sub)}
+.qrow .qred{opacity:0;transition:opacity .12s}
+.qrow.swipe .qred{opacity:1}
+.rnd{width:48px;height:48px;border-radius:4px;flex-shrink:0;display:grid;place-items:center;font-size:16px;font-weight:800;color:#fff;overflow:hidden;position:relative}
+.rnd.c{border-radius:50%}
+.rnd.big{width:56px;height:56px}
+.rnd::after{content:'';position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.14),transparent 50%)}
+.rnd>*{position:relative;z-index:1}
+.eq{display:inline-flex;gap:2px;align-items:flex-end;height:12px}
+.eq i{width:3px;background:var(--green);display:block}
+.eq i:nth-child(1){height:6px}.eq i:nth-child(2){height:12px}.eq i:nth-child(3){height:8px}
+
+/* Section and cards */
+.hscroll{display:flex;gap:14px;overflow-x:auto;margin:0 -14px;padding:0 14px;scrollbar-width:none}
+.hscroll::-webkit-scrollbar{display:none}
+.shelf{display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,auto);grid-auto-columns:calc(100% - 18px);gap:0 18px;overflow-x:auto;margin:0 -14px;padding:0 14px;scrollbar-width:none}
+.shelf::-webkit-scrollbar{display:none}
+.mix-banner{position:absolute;left:0;right:0;bottom:0;padding:4px 7px;font-size:12px;font-weight:800;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:1}
+.rec-s{font-size:13px;color:var(--sub);margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec-t{font-size:15px;font-weight:700;color:var(--text);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec-a{font-size:13px;color:var(--sub);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.genres{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid2 .cov{width:100%;aspect-ratio:1;border-radius:8px;margin-bottom:8px;background-size:cover;background-position:center}
+.grid2 .t{font-size:16px;font-weight:700;white-space:normal}
+.grid2 .s{font-size:13px;color:var(--sub);margin-top:4px;white-space:normal;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.genre{display:flex;align-items:flex-end;justify-content:flex-start;position:relative;overflow:hidden;min-width:0;width:100%;height:86px;padding:12px 14px;border:0;border-radius:10px;color:#fff;font-size:16px;font-weight:700;text-align:left;white-space:nowrap;text-overflow:ellipsis}
+.genre::after{content:'';position:absolute;right:-14px;top:-14px;width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.14)}
+.jcard{width:150px;flex-shrink:0;text-align:left}
+.jcard .t,.jcard .sub,.card-t,.card-s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.card-t{font-size:15px;font-weight:600;color:var(--text)}
+.card-s{font-size:13px;color:var(--sub);margin-top:2px}
+.card-s.wrap{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.jcard .art{width:150px;height:150px;border-radius:6px;margin-bottom:10px;position:relative;overflow:hidden}
+.jcard .art.round{border-radius:50%}
+.jcard .t{font-size:15px}
+.grp{display:flex;align-items:center;justify-content:space-between;margin:20px 0 12px}
+.grp h2{margin:0;font-size:22px}
+.link-g{color:var(--green);font-size:14px;font-weight:600;background:none;border:0;white-space:nowrap;flex-shrink:0;margin-left:12px}
+
+/* Buttons */
+.pill{height:32px;padding:0 14px;border-radius:16px;border:1px solid #6a6a6a;background:none;color:var(--text);font-size:14px;font-weight:600;white-space:nowrap}
+.pill.solid{background:var(--text);color:#000;border-color:var(--text)}
+.pill.follow{height:30px;padding:0 16px}
+.green-btn{height:44px;padding:0 22px;border-radius:22px;background:var(--green);color:#000;font-weight:700;font-size:15px;border:0}
+.play-g{width:56px;height:56px;border-radius:50%;background:var(--green);display:grid;place-items:center;color:#000;flex-shrink:0}
+.play-g .svg{width:24px;height:24px}
+.row-btns{display:flex;align-items:center;gap:18px;margin:14px 0}
+.row-btns .sp{flex:1}
+.gap-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:6px -14px 0;padding:0 14px}
+.gap-chips::-webkit-scrollbar{display:none}
+
+/* Bottom: mini player and nav */
+.mini{position:absolute;left:8px;right:8px;bottom:66px;height:56px;background:var(--mini);border-radius:8px;display:flex;align-items:center;gap:10px;padding:0 8px 0 6px;cursor:pointer;z-index:12;overflow:hidden}
+.mini .bar{position:absolute;left:0;right:0;top:0;height:2px;background:rgba(255,255,255,.2)}
+.mini .bar i{display:block;height:100%;background:#fff}
+.mini .meta{flex:1;min-width:0}
+.mini .t{font-size:14px}
+.mini .s{font-size:12px}
+.nav{position:absolute;left:0;right:0;bottom:0;height:64px;background:rgba(0,0,0,.72);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:space-around;z-index:12;padding:0 4px 4px}
+.nav button{flex:1;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#b3b3b3;font-size:11px;font-weight:600;position:relative}
+.nav button.on{color:var(--text)}
+.nav .dot{position:absolute;top:8px;right:calc(50% - 16px);width:6px;height:6px;border-radius:50%;background:#3b8dff}
+.nav .svg{width:24px;height:24px}
+
+/* Overlays */
+.overlay{position:absolute;inset:0;z-index:30;background:var(--bg);transform:translateY(102%);transition:transform 380ms cubic-bezier(.32,.72,0,1);overflow-y:auto;padding:44px 20px 30px;scrollbar-width:none}
+.overlay.open{transform:none}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.6);z-index:34;opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.open{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--card2);border-radius:12px 12px 0 0;max-height:84%;transform:translateY(105%);transition:transform 320ms cubic-bezier(.32,.72,0,1);z-index:35;overflow-y:auto;padding:10px 16px 26px;scrollbar-width:none}
+.sheet.open{transform:none}
+.grab{width:40px;height:4px;background:#6a6a6a;border-radius:3px;margin:0 auto 14px}
+.mrow{display:flex;align-items:center;gap:18px;height:50px;width:100%;text-align:left;font-size:15px;color:var(--text)}
+.mrow .svg{width:22px;height:22px;color:var(--text)}
+.mrow .pre{margin-left:auto;color:var(--green);font-size:12px;font-weight:700}
+.mrow .pre.gray{color:var(--sub)}
+.drawer{position:absolute;top:0;bottom:0;left:0;width:88%;background:var(--bg);z-index:36;transform:translateX(-104%);transition:transform .32s cubic-bezier(.2,.8,.2,1);overflow-y:auto;padding:52px 16px 30px;scrollbar-width:none}
+.drawer.open{transform:none}
+.dialog{position:absolute;left:24px;right:24px;top:50%;transform:translateY(-50%) scale(.96);opacity:0;pointer-events:none;background:var(--card2);border-radius:10px;padding:26px 22px 18px;z-index:37;transition:.25s;text-align:center}
+.dialog.open{opacity:1;pointer-events:auto;transform:translateY(-50%) scale(1)}
+.dialog input{width:100%;background:none;border:0;border-bottom:2px solid var(--green);font-size:24px;font-weight:800;text-align:center;padding:6px 0;outline:none;color:var(--text);margin:14px 0 22px}
+.dialog .btns{display:flex;justify-content:flex-end;gap:10px}
+.toast{position:absolute;left:14px;right:14px;bottom:132px;background:#fff;color:#000;border-radius:8px;padding:13px 16px;font-size:14px;z-index:38;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.open{opacity:1}
+.toggle{width:44px;height:26px;border-radius:99px;background:#535353;position:relative;flex-shrink:0;margin-left:auto}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.toggle.on{background:var(--green)}
+.toggle.on::after{left:21px}
+
+/* Now playing */
+.np-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.np-top .center{text-align:center}
+.np-top .t{font-size:13px}
+.np-art{width:100%;aspect-ratio:1;border-radius:8px;display:grid;place-items:center;color:#fff;font-size:88px;font-weight:800;position:relative;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.np-art::after{content:'';position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.16),transparent 55%)}
+.np-title{display:flex;align-items:center;justify-content:space-between;margin-top:22px}
+.np-title .big{font-size:22px;font-weight:700}
+.np-prog{margin-top:18px}
+.track{height:4px;background:rgba(255,255,255,.22);border-radius:3px;position:relative}
+.track .fill{height:100%;background:#fff;border-radius:3px}
+.times{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-top:8px}
+.ctrl{display:flex;align-items:center;justify-content:space-between;margin:14px 0 6px}
+.ctrl .side{width:44px;height:44px;display:grid;place-items:center;color:var(--text)}
+.ctrl .side.muted{color:var(--sub)}
+.ctrl .big{width:64px;height:64px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center}
+.ctrl .big .svg{width:26px;height:26px}
+.np-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.lyr-card{margin-top:22px;border-radius:10px;background:rgba(0,0,0,.28);padding:16px;position:relative;overflow:hidden}
+.lyr-card .hd{font-size:14px;font-weight:800;margin-bottom:10px}
+.lyr-card p{font-size:17px;font-weight:700;margin:6px 0;line-height:1.3;color:rgba(255,255,255,.92)}
+.lyr-card .pill{margin-top:10px;background:#fff;color:#000;border:0}
+.lyrics-full{background:transparent;margin:-44px -20px 0;padding:56px 22px 24px;min-height:100%}
+.lf-line{font-size:24px;font-weight:800;line-height:1.25;color:rgba(255,255,255,.5);padding:6px 0;cursor:pointer;letter-spacing:-.01em}
+.lf-line.on{color:#fff}
+.lf-line.past{color:#fff}
+.lf-line.instr{color:#fff;opacity:.6;font-size:14px;letter-spacing:.2em}
+.lf-bottom{padding-top:20px}
+
+/* Settings */
+.stiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stile{background:var(--card);border-radius:10px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:6px}
+.stile .svg{width:22px;height:22px;color:var(--sub)}
+.stile .t{font-size:15px;font-weight:600}
+.stile .s{font-size:13px}
+.srow{display:flex;align-items:center;gap:16px;padding:12px 0;width:100%;text-align:left}
+.srow .meta{flex:1}
+.srow .t{font-size:16px;white-space:normal}
+.srow .s{white-space:normal}
+.srow .svg{color:var(--text)}
+.srow .chev{color:var(--sub);width:18px;height:18px}
+.card-row{background:var(--card);border-radius:10px;padding:14px;display:flex;align-items:center;gap:14px}
+.logout{width:100%;height:46px;border-radius:23px;border:1px solid #444;background:none;color:var(--text);font-size:15px;font-weight:700;margin-top:24px}
+.psheet li{list-style:none;display:flex;gap:16px;align-items:flex-start;margin-bottom:18px;font-size:15px;line-height:1.45}
+.psheet li .svg{margin-top:2px;color:var(--text)}
+.cbox{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--sub);margin:4px 0 18px;justify-content:center}
+.cbox i{width:18px;height:18px;border:2px solid #777;border-radius:3px;display:inline-block}
+
+/* Profile drawer */
+.pcard{display:flex;align-items:center;gap:14px;background:var(--card2);border-radius:10px;padding:14px;margin-bottom:12px}
+.pcard .avatar{width:50px;height:50px;font-size:18px}
+.dlist{display:flex;flex-direction:column;gap:6px}
+.dlist button{display:flex;align-items:center;gap:18px;height:50px;font-size:16px;font-weight:600;text-align:left;color:var(--text)}
+.banner{background:#fff;color:#000;border-radius:8px;padding:12px 14px;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;margin-bottom:16px}
+.banner .btn{background:#000;color:#fff;border-radius:16px;padding:7px 12px;font-size:13px;margin-left:auto;white-space:nowrap}
+
+/* Playlist header */
+.rel-wrap{margin:0 -14px;padding:0 14px}
+.hero{position:relative;margin:-44px -14px 0;padding:56px 14px 0;background:linear-gradient(180deg,#7a3c1f 0%,#3a1c10 45%,#121212 95%);overflow:hidden}
+.rel-hero{padding-top:44px;padding-bottom:14px}
+.rel-hero .pl-art{margin-top:5px;margin-bottom:14px}
+.rel-hero .rel-back,.rel-hero .rel-more{position:absolute;top:44px;z-index:3}
+.rel-hero .rel-back{left:14px}
+.rel-hero .rel-more{right:14px}
+.pl-art{width:200px;height:200px;margin:14px auto 22px;border-radius:4px;display:grid;place-items:center;color:#fff;font-size:72px;font-weight:800;position:relative;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.pl-art::after{content:'';position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.14),transparent 50%)}
+.pl-search{display:flex;align-items:center;gap:10px;height:42px;border-radius:6px;background:rgba(255,255,255,.12);padding:0 12px;color:var(--sub);margin-top:8px}
+.pl-search input{flex:1;min-width:0;background:none;border:0;outline:none;color:var(--text);font-size:15px}
+.pl-search input::placeholder{color:var(--sub)}
+.selbox{width:22px;height:22px;border-radius:50%;border:2px solid #8a8a8a;display:grid;place-items:center;flex-shrink:0;color:#000}
+.selbox.on{background:var(--green);border-color:var(--green)}
+.selbox .svg{width:14px;height:14px}
+.selbar{display:flex;align-items:center;gap:10px;margin:4px 0 10px;padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.selbar .sub{flex:1}
+.artist-hero{height:300px;margin:-44px -14px 0;position:relative;padding:0 16px 16px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+.artist-hero .fade{position:absolute;inset:0;background:linear-gradient(transparent 35%,var(--bg) 98%)}
+.artist-hero .ib{position:absolute;top:50px;left:12px;z-index:2}
+.artist-hero .ib.more{left:auto;right:12px}
+.artist-hero h1{position:relative;font-size:40px;font-weight:900;letter-spacing:-.02em;z-index:1}
+.artist-hero .meta{position:relative;z-index:1;font-size:14px;margin-top:6px;display:flex;align-items:center;gap:6px}
+.artist-bar{position:sticky;top:0;z-index:8;height:56px;margin:0 -14px -56px;padding:0 8px;display:flex;align-items:center;justify-content:space-between;background:transparent;overflow:hidden}
+.artist-bar::before{content:'';position:absolute;inset:-24px;background-image:var(--hero);background-size:cover;background-position:center 32%;filter:blur(18px) brightness(.52);opacity:0;transition:opacity .18s ease;z-index:0}
+.artist-bar.solid::before{opacity:1}
+.artist-bar>*{position:relative;z-index:1}
+.artist-bar .ab-title{font-size:17px;font-weight:800;opacity:0;transition:opacity .18s ease}
+.artist-bar.solid .ab-title{opacity:1}
+.artist-bar .ib{width:40px;height:40px}
+.artist-bar:not(.solid) .ib{background:rgba(0,0,0,.42);background-clip:content-box;padding:4px;border-radius:50%}
+.artist-verified{position:relative;z-index:1;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;margin-top:6px}
+.artist-verified .svg{width:18px;height:18px;color:var(--green)}
+.artist-listeners{font-size:19px;color:var(--sub);font-weight:600;margin:18px 0 14px}
+.artist-id{display:flex;align-items:center;gap:14px}
+.artist-id .ava{width:44px;height:58px;border-radius:5px;flex-shrink:0}
+.artist-id .sp{flex:1}
+.newtrack{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border-radius:8px;padding:10px 14px;margin:16px 0 4px;font-size:15px;font-weight:700;color:var(--text)}
+.newtrack .cov{width:40px;height:40px;border-radius:4px;flex-shrink:0}
+.newtrack .sp{flex:1}
+.newtrack .svg{color:var(--sub)}
+.artist-pick{position:relative;display:block;width:100%;height:242px;border-radius:8px;overflow:hidden;background-color:#2a2a2a;text-align:left;color:#fff;padding:0}
+.artist-pick .shade{position:absolute;inset:0;background:linear-gradient(transparent 52%,rgba(0,0,0,.62))}
+.artist-pick .tag{position:absolute;left:14px;top:14px;display:flex;align-items:center;gap:8px;background:#fff;color:#000;border-radius:20px;padding:4px 12px 4px 5px;font-size:13px;font-weight:700;white-space:nowrap}
+.artist-pick .tag .av{width:24px;height:24px;border-radius:50%;flex-shrink:0}
+.artist-pick .meta{position:absolute;left:14px;right:14px;bottom:14px;display:flex;align-items:center;gap:12px}
+.artist-pick .meta .cov{width:48px;height:48px;border-radius:4px;flex-shrink:0}
+.artist-pick .meta .t,.artist-pick .meta .s{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.artist-pick .meta .t{font-size:15px;font-weight:700;color:#fff}
+.artist-pick .meta .s{font-size:13px;color:rgba(255,255,255,.75);margin-top:2px}
+.count-card{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border-radius:8px;padding:12px;color:var(--text)}
+.count-card .cov{width:56px;height:56px;border-radius:4px;flex-shrink:0}
+.count-card .meta{flex:1;min-width:0}
+.count-card .rel{font-size:13px;color:var(--sub);display:flex;align-items:center;gap:6px}
+.count-card .t{font-size:15px;font-weight:700;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.count-card .svg{color:var(--sub);flex-shrink:0}
+.about-card{background:var(--card);border-radius:10px;overflow:hidden}
+.about-card .pic{height:300px;background-position:center 42%!important}
+.about-card .foot{display:flex;align-items:center;gap:10px;padding:14px}
+.about-card .foot .t{font-size:20px;font-weight:800;display:flex;align-items:center;gap:5px}
+.about-card .foot .t .svg{width:17px;height:17px;color:var(--green)}
+.about-card .foot .s{font-size:14px;color:var(--sub);margin-top:2px}
+.about-card .foot .pill{margin-left:auto}
+.fans{width:150px;flex-shrink:0;text-align:center;background:none;color:var(--text);border:0}
+.fans .pic{width:150px;height:150px;border-radius:50%;margin:0 auto 10px}
+.fans .t{font-size:14px;font-weight:600}
+.fsub{font-size:13px;color:var(--sub);line-height:1.35;margin-top:4px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.link-sub{color:var(--sub);font-size:14px;font-weight:600;background:none;border:0;white-space:nowrap;flex-shrink:0;margin-left:12px}
+.relhead{position:sticky;top:0;z-index:8;height:56px;margin:0 -14px;padding:0 8px;display:flex;align-items:center;background:#282828}
+.relhead .ttl{flex:1;text-align:center;font-size:17px;font-weight:800}
+.relhead .ib{width:40px;height:40px}
+.xbtn{width:36px;height:36px;border-radius:50%;background:var(--card2);color:var(--text);display:grid;place-items:center;flex-shrink:0}
+.xbtn .svg{width:18px;height:18px}
+
+/* Banner (pre-save) */
+.pre-save{background:var(--card);border-radius:8px;padding:12px;display:flex;align-items:center;gap:12px;margin:14px 0;font-size:14px;font-weight:600}
+.pre-save .svg{color:var(--sub)}
+.release{display:flex;align-items:center;gap:16px;padding:10px 0;width:100%;text-align:left;background:none;border:0;color:var(--text)}
+.release .thumb{width:96px;height:96px;border-radius:6px;flex-shrink:0;position:relative;overflow:hidden}
+.release>div:last-child{min-width:0;flex:1}
+.release .t{font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.release .s{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rchk{width:18px;height:18px;color:var(--green)}
+
+/* Edit and name */
+.form-row{display:flex;align-items:center;gap:12px;padding:8px 0}
+.field{width:100%;background:none;border:0;border-bottom:1px solid #444;font-size:16px;padding:10px 0;color:var(--text);outline:none}
+.field::placeholder{color:var(--dim)}
+.subhead{display:flex;align-items:center;justify-content:space-between;height:48px}
+.subhead .ib{width:36px;height:36px}
+.wire{background:#fff!important}
+.wire,.wire *{background-image:none!important;box-shadow:none!important;text-shadow:none!important}
+.wire *{background-color:transparent!important;color:#222!important;border-color:#bbb!important}
+.wire svg{stroke:#333!important}
+.wire .art,.wire .rnd,.wire .np-art,.wire .pl-art,.wire .jcard .art,.wire .feature,.wire .genre,.wire .tile,.wire .qcard .thumb,.wire .mini,.wire .nav,.wire .sheet,.wire .overlay,.wire .card,.wire .stat,.wire .group,.wire .lyr-card,.wire .summary{background-color:#e6e6e6!important}
+.wire .play-g,.wire .play-big,.wire .chip.on,.wire .green-btn,.wire .pill.solid,.wire .btn-block{background-color:#999!important;color:#fff!important}
+.wire .ob-a .pic,.wire .chartcard,.wire .cov-pick,.wire .thumb.ph,.wire .rnd.ph,.wire .art.ph,.wire .pl-art.ph,.wire .np-art.ph{background-color:#e6e6e6!important;background-image:none!important}
+button:focus-visible,input:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Tugtugin additions */
+.ph{background-size:cover!important;background-position:center 18%!important}
+.greet{margin:10px 0 4px}
+.greet .g1{font-size:25px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.greet .g2{margin-top:8px;line-height:1.45}
+.greet .row-btns{margin:16px 0 4px}
+.stbtn{height:30px;padding:0 12px;border-radius:15px;border:1px solid #4a4a4a;background:none;color:#fff;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
+.stbtn.on{background:#1ed760;border-color:#1ed760;color:#000}
+.notes .staterow{display:flex;gap:8px;margin-bottom:14px}
+.cov-pick{width:92px;height:92px;border-radius:8px;background:var(--chip);margin:0 auto;display:grid;place-items:center;position:relative;overflow:hidden;color:#fff}
+.cov-pick>.svg{width:34px;height:34px}
+.cov-badge{position:absolute;right:4px;bottom:4px;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.6);display:grid;place-items:center;color:#fff}
+.cov-badge .svg{width:16px;height:16px}
+.ob-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px;padding-bottom:48px}
+.ob-a{position:relative;border-radius:0;overflow:visible;aspect-ratio:auto;background:none;text-align:center}
+.ob-a .pic{position:relative;display:block;width:100%;aspect-ratio:1;border-radius:50%;background-size:cover;background-position:center 18%;background-color:var(--chip)}
+.ob-a .nm{position:static;background:none;padding:6px 0 0;font-size:13px;font-weight:600;text-align:center;color:#fff;white-space:normal;display:block}
+
+.ob-a .pic .ck{position:absolute;right:2px;bottom:2px;width:26px;height:26px;border-radius:50%;border:0;display:grid;place-items:center;background:none;color:#fff;box-sizing:border-box}
+.ob-a.sel .pic .ck{background:var(--green);border-color:var(--green);color:#000}
+.ob-foot{position:sticky;bottom:0;margin:0 -20px;padding:10px 20px 14px;background:var(--bg);display:flex;align-items:center;gap:12px}
+.ob-foot::before{content:'';position:absolute;left:0;right:0;top:-48px;height:48px;pointer-events:none;background:linear-gradient(rgba(18,18,18,0),var(--bg) 90%);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);-webkit-mask-image:linear-gradient(transparent,#000);mask-image:linear-gradient(transparent,#000)}
+.ob-foot .cnt{font-size:13px;color:var(--sub);font-weight:600;flex:1}
+/* Onboarding: 3 steps — name → pick 3+ artists → Great Picks */
+.ob-step{max-width:420px;margin:0 auto}
+.ob-step .np-top{position:sticky;top:0;z-index:4;background:var(--bg)}
+.wire .ob-a .pic{background-color:#fff!important;outline:1px solid #888}
+.wire .ob-a .nm{color:#000!important}
+.wire .eq i{background:#333!important}
+.ob-progress{display:flex;gap:6px;margin:0 0 20px}
+.ob-progress i{height:3px;flex:1;border-radius:2px;background:#333}
+.ob-progress i.on{background:var(--green)}
+.ob-title{font-size:34px;font-weight:900;letter-spacing:-.03em;line-height:1.12;margin:6px 0 12px}
+.ob-input{width:100%;background:#242424;border:2px solid transparent;border-radius:10px;padding:16px 18px;font-size:20px;font-weight:600;color:var(--text);outline:none;margin-top:20px}
+.ob-input:focus{border-color:var(--text);background:#2a2a2a}
+.ob-input::placeholder{color:#6b6b6b;font-weight:400}
+.ob-hint{font-size:13px;color:var(--sub);margin-top:12px;line-height:1.45;min-height:19px}
+.ob-hint.err{color:#f15e6c;font-weight:600}
+.ob-search{display:flex;align-items:center;gap:10px;background:#242424;border-radius:8px;height:44px;padding:0 14px;margin-top:14px;color:var(--sub)}
+.ob-search input{flex:1;background:none;border:0;outline:none;color:var(--text);font-size:15px;min-width:0}
+.ob-search input::placeholder{color:#7a7a7a}
+.gp-wrap{max-width:420px;margin:0 auto;text-align:center;padding-top:9vh}
+.gp-circles{position:relative;height:210px;width:282px;margin:0 auto 14px}
+.gp-c{position:absolute;border-radius:50%;background-size:cover;background-position:center 20%;border:3px solid var(--bg);box-shadow:0 12px 28px rgba(0,0,0,.55)}
+.gp-c1{width:124px;height:124px;left:0;top:40px;z-index:3}
+.gp-c2{width:154px;height:154px;left:88px;top:0;z-index:2}
+.gp-c3{width:110px;height:110px;left:170px;top:98px;z-index:1}
+.gp-title{font-size:38px;font-weight:900;letter-spacing:-.03em}
+.gp-sub{font-size:16px;color:var(--sub);margin-top:10px;line-height:1.45}
+.gp-btn{height:48px;padding:0 30px;border-radius:24px;background:#fff;color:#000;border:0;font-size:16px;font-weight:800;margin-top:26px}
+.gp-note{font-size:12.5px;color:var(--dim);margin-top:14px;line-height:1.5}
+.chartcard{position:relative;width:150px;height:150px;border-radius:8px;overflow:hidden;margin-bottom:10px}
+.chartcard .cc1{position:absolute;left:12px;top:12px;font-size:11px;font-weight:800;letter-spacing:.08em;color:rgba(255,255,255,.85)}
+.chartcard .cc2{position:absolute;left:12px;right:12px;bottom:30px;font-size:27px;font-weight:900;line-height:1.02;color:#fff}
+.chartcard .cc3{position:absolute;left:12px;bottom:12px;font-size:12px;color:rgba(255,255,255,.8);display:flex;align-items:center;gap:5px}
+.chartcard .cc3 .svg{width:14px;height:14px}
+.chartcard .ccg{position:absolute;right:-18px;top:-18px;width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.16)}
+.radio-art{position:relative;width:150px;height:150px;border-radius:8px;overflow:hidden;margin-bottom:10px}
+.ra-solo{position:absolute;left:25px;top:16px;width:100px;height:100px;border-radius:50%;background-size:cover;background-position:center;background-color:#222}
+.ra-n{position:absolute;left:10px;right:10px;bottom:8px;z-index:3;font-size:15px;font-weight:800;color:#0b0b0b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ra-tag{position:absolute;top:7px;right:8px;z-index:3;font-size:9px;font-weight:800;letter-spacing:.06em;color:#0b0b0b}
+.upcard{border-radius:10px;overflow:hidden;background:var(--card2);margin-bottom:12px}
+.upcard-art{position:relative;height:210px;background-size:cover;background-position:center;background-color:#123}
+.upcard-badge{position:absolute;left:12px;bottom:12px;background:rgba(0,0,0,.6);border-radius:4px;padding:6px 10px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px}
+.upcard-badge .svg{width:14px;height:14px}
+.upcard-body{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px}
+.upcard-title{font-size:20px;font-weight:800;line-height:1.1}
+</style>
+</head>
+<body>
+
+<aside class="notes">
+  <h3>Tugtugin — mockup</h3>
+  <div class="staterow">
+    <button class="stbtn" id="st-new" onclick="setNewUser(true)">Onboarding</button>
+    <button class="stbtn" id="st-old" onclick="setNewUser(false)">Listener</button>
+  </div>
+  <div class="staterow" style="margin-bottom:8px;flex-wrap:wrap">
+    <button class="stbtn" onclick="setHomeMode('cold')">Cold</button>
+    <button class="stbtn" onclick="setHomeMode('seeded')">Seeded</button>
+    <button class="stbtn" onclick="setHomeMode('personalized')">Personalized</button>
+    <button class="stbtn" onclick="setHomeMode('auto')">Auto</button>
+  </div>
+  <div class="staterow" style="margin-bottom:14px;flex-wrap:wrap">
+    <button class="stbtn" onclick="simListening()">Simulate a week</button>
+    <button class="stbtn" onclick="resetActivity()">Reset activity</button>
+  </div>
+  <div class="staterow" style="margin-bottom:8px;flex-wrap:wrap">
+    <button class="stbtn" id="flowStart" onclick="runFlow()">Play recorded flow</button>
+    <button class="stbtn" onclick="stopFlow()">Stop</button>
+    <button class="stbtn" onclick="cycleDownloadState()">Download state</button>
+    <button class="stbtn" onclick="cyclePalette()">Accent: green/album</button>
+  </div>
+  <select id="jump" onchange="jumpTo(this.value)" style="width:100%;margin-bottom:8px;background:var(--card);color:var(--text);border:1px solid #3a3a3a;border-radius:8px;padding:8px">
+    <option value="">Jump to state…</option>
+    <option value="tab:home">Home</option>
+    <option value="tab:search">Search</option>
+    <option value="tab:library">Library</option>
+    <option value="onboard:0">Onboarding · name</option>
+    <option value="onboard:1">Onboarding · artists</option>
+    <option value="onboard:2">Onboarding · picks</option>
+    <option value="player">Player open</option>
+    <option value="lyrics">Full lyrics</option>
+    <option value="sub:playlist">Playlist</option>
+    <option value="sub:artist">Artist</option>
+    <option value="sub:album">Album</option>
+    <option value="sub:liked">Liked Songs</option>
+    <option value="sub:artists">Add artists</option>
+    <option value="sub:settings">Settings</option>
+    <option value="sub:stats">Listening stats</option>
+    <option value="sub:recents">Recents</option>
+    <option value="sub:release">Single / release</option>
+    <option value="sub:releases">Artist releases</option>
+    <option value="sub:radio">Radio</option>
+    <option value="sub:mix">Mix</option>
+    <option value="sub:chart">Chart</option>
+    <option value="sub:browse">Browse</option>
+    <option value="sub:edit">Edit playlist</option>
+    <option value="sub:name">Name &amp; details</option>
+    <option value="sheet:firstlike">First-like sheet</option>
+    <option value="sheet:queue">Queue</option>
+    <option value="sheet:share">Share</option>
+    <option value="sheet:timer">Sleep timer</option>
+    <option value="sheet:device">Device</option>
+    <option value="sheet:create">Create</option>
+    <option value="sheet:plsort">Sort playlist</option>
+    <option value="sheet:libsort">Sort library</option>
+    <option value="sheet:saved">Add to playlist</option>
+  </select>
+  <div id="flowLabel" class="sub" style="margin:-4px 0 12px;color:var(--green)">Flow: idle</div>
+  <div id="modeLabel" class="sub" style="margin:-4px 0 12px;color:var(--green)">Home state: —</div>
+  <label style="display:flex;gap:8px;align-items:center;font-size:14px;color:var(--text);cursor:pointer"><input type="checkbox" onchange="document.querySelector('.device').classList.toggle('wire',this.checked)"> Wireframe view</label>
+</aside>
+
+<div class="device" id="device">
+  <div class="status"><span>11:11</span><span style="font-size:12px">35%</span></div>
+  <div class="screen" id="screen"></div>
+  <div class="mini" id="mini"></div>
+  <nav class="nav" id="nav"></nav>
+  <div class="overlay" id="now"></div>
+  <div class="overlay" id="onboard"></div>
+  <div class="scrim" id="scrim" onclick="closeAll()"></div>
+  <div class="sheet" id="sheet"></div>
+  <div class="drawer" id="drawer"></div>
+  <div class="dialog" id="dialog"></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+const I={
+  home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+  library:'<path d="M4 4v16M9 4v16"/><path d="M14 5l5 14"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  plusCircle:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+  check:'<circle cx="12" cy="12" r="10" fill="#1ed760" stroke="none"/><path d="M7.5 12.5l3 3 6-6.5" stroke="#000" stroke-width="2.2"/>',
+  checkThin:'<path d="M5 12l4.5 4.5L19 7"/>',
+  more:'<circle cx="12" cy="5" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.7" fill="currentColor" stroke="none"/>',
+  dots:'<circle cx="5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.7" fill="currentColor" stroke="none"/>',
+  back:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  down:'<path d="M6 9l6 6 6-6"/>',
+  chevron:'<path d="M9 6l6 6-6 6"/>',
+  calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  share:'<path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',
+  queue:'<path d="M4 6h16M4 12h16M4 18h10"/>',
+  device:'<rect x="3" y="5" width="14" height="10" rx="2"/><path d="M7 19h6M17 9h3v10h-3"/>',
+  shuffle:'<path d="M3 7h3c4 0 5 10 9 10h3"/><path d="M3 17h3c1.5 0 2.5-1.5 3.3-3.5"/><path d="M14 7h3"/><path d="M17 4l3 3-3 3"/><path d="M17 14l3 3-3 3"/>',
+  prev:'<path d="M18 5L8 12l10 7z"/><path d="M6 5v14"/>',
+  next:'<path d="M6 5l10 7-10 7z"/><path d="M18 5v14"/>',
+  pause:'<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>',
+  play:'<path d="M7 5v14l12-7z"/>',
+  heart:'<path d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z"/>',
+  heartFill:'<path d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z" fill="currentColor"/>',
+  download:'<path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+  verified:'<path d="M12 3l2.4 2 3.1-.2.9 3 2.6 1.7-1 2.9 1 2.9-2.6 1.7-.9 3-3.1-.2L12 21l-2.4-2-3.1.2-.9-3-2.6-1.7 1-2.9-1-2.9 2.6-1.7.9-3 3.1.2z" fill="#1ed760" stroke="none"/><path d="M8.5 12.2l2.3 2.3 4.7-4.7" stroke="#000" stroke-width="2"/>',
+  lyrics:'<path d="M5 6h14M5 11h9M5 16h12"/>',
+  settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  arrowUp:'<path d="M7 17L17 7M9 7h8v8"/>',
+  grid:'<rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/>',
+  sort:'<path d="M7 5v14M4 16l3 3 3-3M17 19V5M14 8l3-3 3 3"/>',
+  pencil:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+  minus:'<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>',
+  drag:'<path d="M4 8h16M4 12h16M4 16h16"/>',
+  bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+  timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  chart:'<path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-6"/>',
+  user:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18c1.2-2.5 3.2-3.5 5.5-3.5s4.3 1 5.5 3.5"/>',
+  note:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  speaker:'<path d="M4 9v6h4l5 4V5L8 9z"/>',
+  megaphone:'<path d="M4 10v4h3l8 4V6L7 10z"/><path d="M18 9a4 4 0 0 1 0 6"/>',
+  bars:'<path d="M5 20V12M12 20V5M19 20v-9"/>',
+  cloud:'<path d="M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4 4 0 0 1 0 9z"/>',
+  devices:'<rect x="3" y="4" width="12" height="9" rx="1.5"/><path d="M7 20h4M9 17v3M16 9h5v11h-5"/>',
+  eye:'<path d="M3 3l18 18"/><path d="M10.6 6.1A10 10 0 0 1 12 6c6 0 9 6 9 6a15 15 0 0 1-2.2 3M6.6 6.6A15 15 0 0 0 3 12s3 6 9 6a9 9 0 0 0 4.4-1.1"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  newPl:'<path d="M3 6h12M3 12h8M3 18h6M18 14v6M15 17h6"/>',
+  edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+  homeFill:'<path d="M12 3.1l8.75 7.42a.9.9 0 0 1-.59 1.58H19V20a1 1 0 0 1-1 1h-4.4v-5.9h-3.2V21H6a1 1 0 0 1-1-1v-7.9H3.84a.9.9 0 0 1-.59-1.58z"/>',
+  searchFill:'<path fill-rule="evenodd" d="M11 3.4a7.6 7.6 0 1 0 4.8 13.53l3.65 3.64 1.06-1.06-3.64-3.65A7.6 7.6 0 0 0 11 3.4zm0 2a5.6 5.6 0 1 1 0 11.2 5.6 5.6 0 0 1 0-11.2z"/>',
+  libraryFill:'<path d="M3.4 4.2h2.3v15.6H3.4zM8.1 4.2h2.3v15.6H8.1zM12.5 4.9l2.22-.6 4.2 15.5-2.22.6z"/>',
+  plusCircleFill:'<path fill-rule="evenodd" d="M12 2.6A9.4 9.4 0 1 0 12 21.4 9.4 9.4 0 0 0 12 2.6zm0 1.9a7.5 7.5 0 1 1 0 15 7.5 7.5 0 0 1 0-15zM11 7.6h2v3.4h3.4v2H13v3.4h-2V13H7.6v-2H11z"/>',
+  tick:'<path d="M7.5 12.5l3 3 6-6.5"/>',
+  chevR:'<path d="M9 6l6 6-6 6"/>'
+};
+const svg=(n,c='')=>`<svg class="svg ${c}" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+function more(x){
+  let t = typeof x==='string' ? tracks[x] : x;
+  if(t && t.track) t = tracks[t.track] || t;
+  if(!t || !t.t) t = currentTrack();
+  const a = t.a || (t.s ? t.s.replace(/^[^•]*•\s*/, '') : '');
+  menuTracks.push({t:t.t, a, img:t.img, g:t.g, txt:t.txt, art:t.art, from:t.from || 'Your Library'});
+  const i=menuTracks.length-1;
+  return `<button class="ib plain" aria-label="More" onclick="event.stopPropagation();openTrackMenu(${i})">${svg('more')}</button>`;
+}
+
+const G={
+  warm:'linear-gradient(160deg,#c7743f,#4a2312)',
+  warm2:'linear-gradient(160deg,#8a4a2a,#2a140b)',
+  warm3:'linear-gradient(160deg,#b56a3c,#3b1d0e)',
+  dark:'linear-gradient(160deg,#4d5a66,#171b20)',
+  blue:'linear-gradient(160deg,#3aa7ff,#132a5c)',
+  gold:'linear-gradient(160deg,#f5c96b,#7a4b12)',
+  green:'linear-gradient(160deg,#2fbf8f,#0c4d3a)',
+  teal:'linear-gradient(160deg,#22c1cf,#0b4f57)',
+  violet:'linear-gradient(160deg,#9b72ff,#2b1657)',
+  sunset:'linear-gradient(160deg,#ff8a4c,#7a1f3d)',
+  grey:'linear-gradient(160deg,#a3a9b6,#3a3e49)',
+  liked:'linear-gradient(135deg,#6f5cff,#c6b8ff)',
+  spades:'linear-gradient(160deg,#b06a2c,#3a1d0c 60%,#121212)'
+};
+
+/* Real photos for covers (artist pics, album art, user playlist covers) */
+const IMG={
+  zild:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/ec2f01fe3c27.jpg',
+  spades:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/b50982f78859.jpg',
+  tothapi:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/dfc66ce28008.jpg',
+  benben:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/6c0799b54932.jpg',
+  lola:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/4488f6876903.jpg',
+  zack:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/86bb8121c8c2.jpg',
+  sb19:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/a84f9739aedb.jpg',
+  moira:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/572ff31174dc.jpg',
+  dionela:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/1ea04adb8a7d.jpg',
+  jk:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/b25cf7835dc2.jpeg',
+  coj:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/5e12d2929fe6.jpeg',
+  dilaw:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/af5a80db7149.jpg',
+  mundo:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/f58442813538.jpg',
+  djp:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/a4fa1ac6fd43.png',
+  another:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/da04c8da89a6.jpg',
+  lovedeluxe:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/8590752bbb97.jpeg',
+  janice:'assets/janice.jpg',
+  unique:'assets/unique.jpg',
+  rob:'assets/rob.jpg',
+  tropical:'assets/tropical.jpg',
+  uhaw1:'assets/uhaw1.jpg',
+  uhaw2:'assets/uhaw2.jpg',
+  robmix:'assets/robmix.jpg',
+  shirebound:'assets/shirebound.jpg',
+  youruniverse:'assets/youruniverse.jpg',
+  waltz:'assets/waltz.jpg',
+  burnout:'assets/burnout.jpg',
+  kabisado:'assets/kabisado.jpg',
+  mundo2:'assets/mundo2.jpg',
+  comeinside:'assets/comeinside.jpg',
+  dulo:'assets/dulo.jpg',
+  nobita:'assets/nobita.jpg',
+  andalucia:'assets/andalucia.jpg',
+  clap:'assets/clap.jpg',
+  mundo3:'assets/mundo3.jpg',
+  disco:'assets/disco.jpg',
+  barbara:'assets/barbara.jpg',
+  ilaw:'assets/ilaw.jpg',
+  nagbabalik:'assets/nagbabalik.jpg',
+  thisis:'assets/thisis.jpg',
+  radio:'assets/radio.jpg',
+  artistpick:'assets/artistpick.jpg',
+  rollercoaster:'assets/rollercoaster.jpg',
+  isangpagibig:'assets/isangpagibig.jpg',
+  sarilingmulto:'assets/sarilingmulto.jpg',
+  angpinagmulan:'assets/angpinagmulan.jpg',
+  spotifyjams:'assets/spotifyjams.jpg',
+  takethatman:'assets/takethatman.jpg',
+  namamaskopo:'assets/namamaskopo.jpg',
+  sakahapon:'assets/sakahapon.jpg',
+  pagsibol:'assets/pagsibol.jpg',
+  tropicalcover:'assets/tropicalcover.jpg',
+  batacollab:'assets/batacollab.jpg',
+  batadahan:'assets/batadahan.jpg',
+  inmyprison:'assets/inmyprison.jpg',
+  artistavatar:'assets/artistavatar.jpg',
+  spadesphoto:'assets/spadesphoto.jpg',
+  artistpick2:'assets/artistpick2.jpg',
+  benben2:'assets/benben2.jpg',
+  rob2:'assets/rob2.jpg'
+};
+/* Artists used for onboarding, mixes, popular artists and fans-also-like */
+const OPM=[
+  {id:'zild',n:'Zild',l:'3.4M monthly listeners',pop:[['Huminga','128,408,911']]},
+  {id:'spades',n:'IV OF SPADES',l:'7.3M monthly listeners',pop:[['Mundo','425,448,756'],['Come Inside Of My Heart','407,903,472'],['Kabisado','100,098,384']]},
+  {id:'tothapi',n:'Tothapi',l:'1.6M monthly listeners',pop:[['Panata','84,005,201']]},
+  {id:'benben',n:'Ben&Ben',l:'8.1M monthly listeners',pop:[['Kathang Isip','312,774,063'],['Leaves','188,302,145']]},
+  {id:'lola',n:'Lola Amour',l:'3.9M monthly listeners',pop:[['Raining in Manila','245,118,987'],['Pwede Ba','96,440,312']]},
+  {id:'zack',n:'Zack Tabudlo',l:'5.6M monthly listeners',pop:[['Pano','502,335,208'],['Binibini','318,209,551']]},
+  {id:'sb19',n:'SB19',l:'4.2M monthly listeners',pop:[['Gento','156,882,214'],['Hanggang sa Huli','88,021,435']]},
+  {id:'moira',n:'Moira Dela Torre',l:'9.3M monthly listeners',pop:[['Malaya','289,445,902'],['Paubaya','201,337,561']]},
+  {id:'dionela',n:'dionela',l:'2.8M monthly listeners',pop:[['Ikigai (feat. Loonie)','41,209,008']]},
+  {id:'jk',n:'juan karlos',l:'6.5M monthly listeners',pop:[['ERE','488,190,245'],['Buwan','375,662,118']]},
+  {id:'coj',n:'Cup of Joe',l:'3.1M monthly listeners',pop:[['Misteryoso','102,556,380']]},
+  {id:'dilaw',n:'Dilaw',l:'2.4M monthly listeners',pop:[['Janice','67,923,414']]},
+  {id:'rob',n:'Rob Deniel',l:'6.4M monthly listeners',pop:[['RomCom','512,004,118'],['Sana','289,773,045']]}
+].map(a=>({...a,img:IMG[a.id]}));
+const DEFAULT_PICKS=['zild','spades','tothapi'];
+const COVER_KEYS=['tothapi','zild','mundo','dilaw','sb19','lola'];
+const DIALOG_COVERS=[null,'zild','mundo','dilaw','sb19'];
+
+/* Data from the recording (titles and names). Lyrics and credits are placeholders. */
+let libRows=[
+  {t:'Liked Songs',s:'Playlist • kaaru',g:G.liked,ic:'heart',click:"openSub('liked')"},
+  {t:'Panata',s:'Playlist • kaaru',img:'tothapi',click:"openSub('playlist')"},
+  {t:'Zild Mix',s:'Made for you • Tugtugin',img:'zild',click:"openSub('playlist')"},
+  {t:'IV OF SPADES',s:'Artist',img:'spades',round:true,click:"openSub('artist','spades')"},
+  {t:'Mahal Magmahal',s:'Playlist • kaaru',g:G.dark,txt:'M',click:"openSub('playlist')"},
+  {t:'Mahal Magmahal Radio',s:'Playlist • Tugtugin',g:G.gold,txt:'M',click:"openSub('radio','mahal')"},
+  {t:'What a good life',s:'Playlist • kaaru',g:G.teal,txt:'W',click:"openSub('playlist')"},
+  {t:'IV OF SPADES: The Complete Playlist',s:'Playlist • Fitz Philippines',img:'spades',click:"openSub('playlist')"}
+];
+const recentHome=[
+  {t:'Huminga',s:'Zild',img:'zild',playing:true},
+  {t:'Mahal Magmahal',s:'Esremborak',g:G.dark,txt:'M'},
+  {t:'Mundo',s:'IV OF SPADES',img:'mundo'},
+  {t:'lit(var)',s:'kensuke ushio',g:G.blue,txt:'L'}
+];
+const recents=[
+  {t:'Syempre',s:'Song • Artist A',g:G.blue,st:'check'},
+  {t:'Mr. Loverman',s:'Song • Ricky Montgomery',g:G.grey,st:'check'},
+  {t:'Jane!',s:'Song • The Long Faces',g:G.dark,st:'plus'},
+  {t:'in the pool',s:'Song • kensuke ushio',g:G.dark,st:'check'},
+  {t:'Kiss All The Time, Disco, Occasionally',s:'Album • Harry Styles',g:G.gold,st:'plus'},
+  {t:'Malay Ko',s:'Song • Daniel Padilla',g:G.gold,st:'check'},
+  {t:'Panata',s:'Song • Tothapi',g:G.warm,st:'check'}
+];
+const suggest=['panata','panata ikaw lang ang pipiliin','panata mrld','panata instrumental','panaginip'];
+const chipsSearch=['Songs','Albums','Playlists','Artists','Genres & Moods'];
+const savedLists=[
+  {n:'Liked Songs',s:'',g:G.liked,ic:'heart'},
+  {n:'Liked',s:'363 songs',g:G.gold},
+  {n:'Mahal Magmahal',s:'1 song',g:G.dark},
+  {n:'What a good life',s:'25 songs',g:G.teal},
+  {n:'Homies Playlist',s:'105 songs',g:G.warm2},
+  {n:'ikaw?',s:'10 songs',g:G.blue}
+];
+const lyrics=['Sa aking pag-iisa','Ikaw ang hinahanap','Bawat sandali','Ikaw ang panata','…','Hindi ko maiwasan','Mapangiti sa iyo','Kahit sa panaginip','Ikaw pa rin','Sa puso ko'];
+const recommended=[
+  {t:'Panaginip',s:'NOBITA',img:'nobita'},
+  {t:'Janice',s:'Dilaw',img:'janice'},
+  {t:'Sa Wakas',s:'Dilaw',g:G.sunset},
+  {t:'Lalim',s:'MATÉO',g:G.dark},{t:'Pinipili',s:'MATÉO',g:G.warm2},{t:'Byahe (Hunyo)',s:'Kyle Raphael',g:G.gold}
+];
+const plTracks=[{t:'Panata',s:'Tothapi',img:'tothapi',g:G.warm}];
+const spadesPopular=[['Kabisado','101,370,745','kabisado'],['Mundo','426,500,920','mundo2'],['Come Inside Of My Heart','408,436,537','clap'],['Dulo Ng Hangganan','153,265,103','clap'],['Aura','79,567,437','andalucia'],['Captivated','60,997,073','clap']];
+const albumTracks=[['Tara','IV OF SPADES'],['Monster','IV OF SPADES'],['Paru-Paro','IV OF SPADES'],['Nanaman','IV OF SPADES']];
+
+const tracks={
+  panata:{t:'Panata',a:'Tothapi',img:'tothapi',g:G.warm,mini:'#4a1f16',tint:'#7a4220',dark:'#3a1d0e',from:'Search',art:'P'},
+  susundan:{t:'Susundan',a:'IV OF SPADES',img:'mundo',g:'linear-gradient(160deg,#2a7fd6,#0c2a5a)',mini:'#12305e',tint:'#1d5fa8',dark:'#0a2a55',from:'Album • Susundan',art:'S'},
+  mahal:{t:'Mahal Magmahal',a:'Eroembook',img:'another',g:G.gold,mini:'#4a3312',tint:'#8a5e1e',dark:'#7a4b12',from:'Search',art:'M'},
+  rollercoaster:{t:'Rollercoaster',a:'IV OF SPADES',g:'linear-gradient(160deg,#5b7d4a,#0f1a14)',mini:'#243321',tint:'#3d4f33',dark:'#1c2a18',from:'Rob Deniel Mix',art:'R'},
+  nagbabalik:{t:'Nagbabalik',a:'Rico Blanco, IV OF SPADES',g:'linear-gradient(160deg,#8a4a2a,#2a140b)',mini:'#3a2014',tint:'#5c301c',dark:'#2a140b',from:'Rob Deniel Mix',art:'N'},
+  bata:{t:'Bata, Dahan-Dahan!',a:'IV OF SPADES',g:'linear-gradient(150deg,#ff4d5e,#5c1028)',mini:'#4a1622',tint:'#8a2438',dark:'#5c1028',from:'Rob Deniel Mix',art:'B'},
+  kabanata:{t:'Kabanata',a:'Unique Salonga',g:'linear-gradient(150deg,#f5c96b,#7a4b12)',mini:'#4a3312',tint:'#8a5e1e',dark:'#7a4b12',from:'Rob Deniel Mix',art:'K'},
+  isang:{t:'Isang Pag-ibig',a:'IV OF SPADES',g:'linear-gradient(150deg,#3aa7ff,#132a5c)',mini:'#12305e',tint:'#1d5fa8',dark:'#132a5c',from:'Rob Deniel Mix',art:'I'}
+};
+const RELEASES={
+  andalucia:{t:'Andalucia',type:'Album',a:'IV OF SPADES',aid:'spades',date:'5 Nov 2025',meta:'Album • 5 Nov 2025',img:'andalucia',g:G.dark,count:'4 songs • 16 min',tracks:albumTracks,moreTitle:'More by IV OF SPADES',more:[
+    {t:'TROPICAL DREAM',s:'Upcoming • Album',img:'tropicalcover',click:"openSub('album','tropical')"},
+    {t:'Susundan',s:'2026 • Single',img:'tropicalcover',click:"openSub('album','susundan')"},
+    {t:'Clapclapclap',s:'2019 • Album',g:G.dark,click:"openSub('album','susundan')"}
+  ]},
+  susundan:{t:'Susundan',type:'Single',a:'IV OF SPADES',aid:'spades',date:'2026',meta:'Single • 2026',img:'tropicalcover',g:tracks.susundan.g,count:'1 song • 3 min',tracks:[['Susundan','IV OF SPADES']],moreTitle:'More by IV OF SPADES',more:[
+    {t:'TROPICAL DREAM',s:'Upcoming • Album',img:'tropicalcover',click:"openSub('album','tropical')"},
+    {t:'Andalucia',s:'2025 • Album',img:'andalucia',click:"openSub('album','andalucia')"},
+    {t:'CLAPCLAPCLAP!',s:'2019 • Album',img:'clap',click:"openSub('album','clap')"}
+  ]},
+  tropical:{t:'TROPICAL DREAM',type:'Album',a:'IV OF SPADES',aid:'spades',date:'9 Dec 2026',meta:'Album • Releases Dec 9, 2026',img:'tropical',g:G.blue,count:'1 song • 3 min',upcoming:true,tracks:[['TROPICAL DREAM','IV OF SPADES']],moreTitle:'More by IV OF SPADES',more:[
+    {t:'Andalucia',s:'2025 • Album',img:'andalucia',click:"openSub('album','andalucia')"},
+    {t:'Susundan',s:'2026 • Single',img:'tropicalcover',click:"openSub('album','susundan')"},
+    {t:'Clapclapclap',s:'2019 • Album',g:G.dark,click:"openSub('album','susundan')"}
+  ]},
+  janice:{t:'Janice',type:'Single',a:'Dilaw',aid:'dilaw',date:'1 Jul 2021',meta:'Single • 1 Jul 2021',img:'janice',g:'linear-gradient(160deg,#0f5a4a,#07231d)',count:'1 song • 3 min',tracks:[['Janice','Dilaw']],moreTitle:'More by Dilaw',more:[
+    {t:'Uhaw (Tayong Lahat)',s:'2022 • Single',img:'uhaw1',click:"playNamed('Uhaw (Tayong Lahat)','Dilaw',G.warm2,'uhaw1','','More by Dilaw')"},
+    {t:'Uhaw',s:'2022 • Single',img:'uhaw2',click:"playNamed('Uhaw','Dilaw',G.warm2,'uhaw2','','More by Dilaw')"},
+    {t:'Orasa',s:'2023 • Single',g:G.teal,click:"playNamed('Orasa','Dilaw',G.teal,'','','More by Dilaw')"}
+  ]},
+  clap:{t:'CLAPCLAPCLAP!',type:'Album',a:'IV OF SPADES',aid:'spades',date:'2019',meta:'Album • 2019',img:'clap',g:G.dark,count:'1 song • 4 min',tracks:[['CLAPCLAPCLAP!','IV OF SPADES']],moreTitle:'More by IV OF SPADES',more:[
+    {t:'Andalucia',s:'2025 • Album',img:'andalucia',click:"openSub('album','andalucia')"},
+    {t:'Susundan',s:'2026 • Single',img:'mundo',click:"openSub('album','susundan')"},
+    {t:'TROPICAL DREAM',s:'Upcoming • Album',img:'tropical',click:"openSub('album','tropical')"}
+  ]},
+  mundo:{t:'MUNDO',type:'Single',a:'IV OF SPADES',aid:'spades',date:'2018',meta:'Single • 2018',img:'mundo3',g:G.gold,count:'1 song • 4 min',tracks:[['Mundo','IV OF SPADES']],moreTitle:'More by IV OF SPADES',more:[
+    {t:'Susundan',s:'2026 • Single',img:'mundo',click:"openSub('album','susundan')"},
+    {t:'Andalucia',s:'2025 • Album',img:'andalucia',click:"openSub('album','andalucia')"},
+    {t:'CLAPCLAPCLAP!',s:'2019 • Album',img:'clap',click:"openSub('album','clap')"}
+  ]}
+};
+recommended.forEach((r,i)=>{
+  const id='rec'+i;
+  RELEASES[id]={t:r.t,type:'Single',a:r.s,aid:null,date:'2026',meta:'Single • 2026',img:r.img||null,g:r.g||G.dark,count:'1 song • 3 min',tracks:[[r.t,r.s]]};
+  r.release=r.t==='Janice'?'janice':id;
+});
+/* Header tints sampled from each release cover, used as the top of the fade */
+const TINTS={
+  janice:'#2c5d57',tropicalcover:'#1f628c',tropical:'#1f628c',andalucia:'#3a2a1e',clap:'#7d0f14',mundo3:'#a8552a',
+  nobita:'#5f6468',sarilingmulto:'#2e4348',angpinagmulan:'#292fa4',spotifyjams:'#383eaa',takethatman:'#8c1305',
+  namamaskopo:'#b41729',sakahapon:'#944439',pagsibol:'#509439',rollercoaster:'#948c76',isangpagibig:'#975b1d',
+  kabisado:'#2a1810',mundo2:'#7e6a35',uhaw1:'#6b4826',uhaw2:'#6b4928'
+};
+function firstColor(g){ const m=String(g||'').match(/#[0-9a-f]{6}/i); return m?m[0]:null; }
+function mixHex(a,b,t){
+  const pa=parseInt(String(a).slice(1),16), pb=parseInt(String(b).slice(1),16);
+  const ch=(s)=>{const x=(pa>>s)&255,y=(pb>>s)&255;return Math.round(x+(y-x)*t)};
+  return '#'+((1<<24)+(ch(16)<<16)+(ch(8)<<8)+ch(0)).toString(16).slice(1);
+}
+function releaseBg(tint){
+  const t=tint||'#333333';
+  return `linear-gradient(180deg,${t} 0%,${mixHex(t,'#121212',.48)} 24%,${mixHex(t,'#121212',.78)} 46%,${mixHex(t,'#121212',.94)} 62%,#121212 72%)`;
+}
+function releaseTint(r){
+  const raw=TINTS[r.img]||firstColor(r.g)||'#333333';
+  return r.img?raw:mixHex(raw,'#121212',.28);
+}
+function trackTint(tr){
+  if(tr.tint) return tr.tint;
+  if(tr.img&&TINTS[tr.img]) return TINTS[tr.img];
+  const c=firstColor(tr.g);
+  return c?mixHex(c,'#121212',.35):'#333333';
+}
+const resultsAll=[
+  {t:'Panata',s:'Song • Tothapi',img:'tothapi',g:G.warm,type:'Song',track:'panata'},
+  {t:'Susundan',s:'Song • IV OF SPADES',img:'mundo',g:tracks.susundan.g,type:'Song',track:'susundan'},
+  {t:'Mahal Magmahal',s:'Song • Eroembook',img:'another',g:G.gold,type:'Song',track:'mahal'},
+  {t:'Mundo',s:'Song • IV OF SPADES',img:'mundo',g:G.gold,type:'Song'},
+  {t:'Tara',s:'Song • IV OF SPADES',g:G.blue,type:'Song'},
+  {t:'Andalucia',s:'Song • IV OF SPADES',g:G.dark,type:'Song'},
+  {t:'Ikaw At Ako',s:'Song • Johnoy Danao',g:G.dark,type:'Song'},
+  {t:'Bawat Piyesa',s:'Song • Munimuni',g:G.warm2,type:'Song'},
+  {t:'Panata (Ikaw lang ang pipiliin)',s:'Song • Kiel Manibale',g:G.dark,type:'Song'},
+  {t:'TROPICAL DREAM',s:'Album • IV OF SPADES • Releases on Dec 9, 2026',img:'tropical',g:G.blue,type:'Album',click:"openSub('album','tropical')"},
+  {t:'Andalucia',s:'Album • IV OF SPADES',img:'spades',g:G.dark,type:'Album',click:"openSub('album','andalucia')"},
+  {t:'Susundan',s:'Single • IV OF SPADES',img:'mundo',g:tracks.susundan.g,type:'Album',click:"openSub('album','susundan')"},
+  {t:'Litrato man natin ay kumupas',s:'Playlist',g:G.gold,type:'Playlist'},
+  {t:'IV OF SPADES: The Complete Playlist',s:'Playlist • Fitz Philippines',img:'spades',g:G.sunset,type:'Playlist'},
+  {t:'IV OF SPADES Radio',s:'Playlist • Tugtugin',g:G.green,type:'Playlist',click:"openSub('radio','mahal')"},
+  {t:'Sentimental IV OF SPADES',s:'Playlist',g:G.warm3,type:'Playlist'},
+  {t:'IV OF SPADES',s:'Artist',img:'spades',g:G.spades,type:'Artist',aclick:"openSub('artist','spades')"},
+  {t:'Munimuni',s:'Artist',g:G.warm2,type:'Artist'},
+  {t:'juan karlos',s:'Artist',img:'jk',g:G.blue,type:'Artist',aclick:"openSub('artist','jk')"},
+  {t:'Unique Salonga',s:'Artist',g:G.gold,type:'Artist'},
+  {t:'Lola Amour',s:'Artist',img:'lola',g:G.teal,type:'Artist',aclick:"openSub('artist','lola')"},
+  {t:'Silent Sanctuary',s:'Artist',g:G.dark,type:'Artist'},
+  {t:'Ben&Ben',s:'Artist',img:'benben',g:G.green,type:'Artist',aclick:"openSub('artist','benben')"},
+  {t:'Rico Blanco',s:'Artist',g:G.warm3,type:'Artist'},
+  {t:'Cup of Joe',s:'Artist',img:'coj',g:G.sunset,type:'Artist',aclick:"openSub('artist','coj')"}
+];
+const radios={
+  dionela:{t:'Dionela Radio',sub:'With Earl Agustin, Cup of Joe, Arthur Nery and more',img:'dionela',g:G.sunset,dur:'3h 33min',
+    tracks:[['Ikigai (feat. Loonie)','Dionela, Loonie'],['LASIK','HEY JUNE!'],['Tibok','Earl Agustin'],['Mundo','IV OF SPADES'],['Pwede Ba','Lola Amour'],['Orasa','Dilaw'],['Pasiyo','SunKissed Lola'],['Passenger Seat','Earl Agustin']]},
+  mahal:{t:'Mahal Magmahal Radio',sub:'With Esremborak, shirebound, Jin DC and more',g:G.gold,dur:'3h 19min',
+    tracks:[['Mahal Magmahal','Esremborak'],['ako ang bagyo','SHEAN'],['Pwede Ka Ba?','Frank Ely']]},
+  unique:{t:'Unique Salonga Radio',sub:'With IV OF SPADES, Calein, Sugarfree and more',g:G.teal,dur:'3h 42min',
+    tracks:[['Narda','Kamikazee'],['Tadhana','Up Dharma Down'],['Mundo','IV OF SPADES'],['Panata','Tothapi'],['Janice','Dilaw'],['Kathang Isip','Ben&Ben'],['Huminga','Zild'],['Raining in Manila','Lola Amour']]},
+  rob:{t:'Rob Deniel Radio',sub:'With IV OF SPADES, Earl Agustin, Rob Deniel and more',g:G.green,dur:'3h 27min',
+    tracks:[['Nandito Ako','Rob Deniel'],['Mundo','IV OF SPADES'],['Tibok','Earl Agustin'],['Janice','Dilaw'],['Pwede Ba','Lola Amour'],['Panata','Tothapi'],['Kathang Isip','Ben&Ben'],['Huminga','Zild']]}
+};
+const genreTiles=[['Decades',G.warm],['Love',G.violet],['Metal',G.liked],['Hometown',G.warm2],['Jazz',G.teal],['Trending',G.blue],['Classical',G.gold],['Folk & Acoustic',G.sunset],['Disney',G.blue],['Focus',G.green],['Soul',G.warm3],['Kids & Family',G.teal],['Talk',G.liked],['Wellness',G.green],['Christian & Gospel',G.violet],['Karaoke',G.dark],['Halloween',G.sunset],['Reggae',G.green],['Mixed By',G.grey],['Radio',G.violet],['RADAR',G.warm2],['In the car',G.teal],['Latin',G.warm],['Dance/Electronic',G.blue],['Mood',G.violet],['Rock',G.sunset],['K-pop',G.liked],['Pinoy Music',G.gold],['Fresh Finds',G.gold],['Discover',G.green]];
+const featureCats=[['Music',G.liked],['Made For You',G.warm2]];
+const chipTypes=['Song','Album','Playlist','Artist','Genre'];
+const homeChipNames=['All','Music'];
+const sleepOptions=['5 minutes','10 minutes','15 minutes','30 minutes','45 minutes','1 hour','End of track'];
+const addCandidates=[
+  {t:'Malay Ko',s:'Song • Daniel Padilla',img:'djp'},{t:'Sagip',s:'Song • Jan Roberts',g:G.grey},
+  {t:'Janice',s:'Song • Dilaw',img:'dilaw'},{t:'Lalim',s:'Song • MATÉO',g:G.dark},
+  {t:'Pinipili',s:'Song • MATÉO',g:G.warm2},{t:'Susundan',s:'Song • IV OF SPADES',img:'mundo'}
+];
+const state={
+  tab:'home', sub:null, subId:null, subStack:[], q:'', submitted:false, chip:0, libChip:0, libSub:'all', homeChip:0,
+  onboard:false, obStep:0, obQ:'', name:'', obPicked:{}, picked:[], plCover:'tothapi', newCover:0, dialogName:'',
+  searchFocus:false, previewId:null, addTab:'most',
+  playing:true, shuffle:false, repeat:false, saved:false, savedReleases:{}, lyricsOn:true, lyricsFull:false, activeLyric:3,
+  following:{spades:true}, inList:{'Liked Songs':true,'Liked':true}, priv:true, dataSaver:false, sheet:null, drawer:false,
+  dialog:false, nowOpen:false, toast:'', track:'panata', sleep:null, preSaved:false, added:{}, addQ:'', activity:{scores:{},recent:[],events:0}, homeMode:'auto', userPicked:false,
+  sheetTrack:null, selectMode:false, selected:{}, plQuery:'', plSort:'custom', plTracks:[...plTracks],
+  libSort:'recents', libGrid:false, settingsSearch:'', setting:null, device:'This phone', privatePl:false, libArtists:{}, artistQ:'', relFilter:'', libQ:'',
+  quality:'Automatic', opts:{canvas:true,explicit:false,publicPl:true,gapless:true,autoplay:true,notify:true,cell:false,normalize:false},
+  downloaded:{}, hiddenRecents:{}, recentsCleared:false, customTrack:null, downloadState:'idle', paletteMode:'green',
+  queue:[{t:'Rollercoaster',a:'IV OF SPADES',g:'linear-gradient(160deg,#5b7d4a,#0f1a14)'},{t:'Nagbabalik',a:'Rico Blanco, IV OF SPADES',g:'linear-gradient(160deg,#8a4a2a,#2a140b)'},{t:'Bata, Dahan-Dahan!',a:'IV OF SPADES',g:'linear-gradient(150deg,#ff4d5e,#5c1028)'},{t:'Kabanata',a:'Unique Salonga',g:'linear-gradient(150deg,#f5c96b,#7a4b12)'},{t:'Isang Pag-ibig',a:'IV OF SPADES',g:'linear-gradient(150deg,#3aa7ff,#132a5c)'}]
+};
+let toastTimer=null;
+let menuTracks=[];
+function currentTrack(){ return state.customTrack || tracks[state.track]; }
+
+/* Shared pieces */
+function trow(x,opts={}){
+  const stateIcon = x.st==='check' ? svg('check') : x.st==='plus' ? `<span class="act">${svg('plusCircle')}</span>` : '';
+  const im=x.img?IMG[x.img]:null;
+  const thumb = `<div class="rnd ${x.round?'c':''} ${im?'ph':''}" style="${im?`background-image:url('${im}')`:`background:${x.g||'#2a2a2a'}`}">${im?'':(x.txt||(x.t?x.t.charAt(0):''))}</div>`;
+  return `<div class="trow" ${opts.click?`onclick="${opts.click}"`:''}>
+    ${thumb}
+    <div class="meta"><div class="t ${opts.playing?'grn':''}">${x.t}</div><div class="s">${opts.playing?'<span class="eq"><i></i><i></i><i></i></span>':''}${x.s}</div></div>
+    <div class="act">${x.st?stateIcon:''}${opts.more===false?'':more(x)}</div>
+  </div>`;
+}
+const grp=(title,action='')=>`<div class="grp"><h2 class="h2" style="margin:0;flex:1;min-width:0;font-size:20px;line-height:1.2">${title}</h2>${action}</div>`;
+const h2=(title)=>`<div class="grp"><h2 class="h2" style="margin:0">${title}</h2></div>`;
+
+/* Tabs */
+function vHome(){
+  return homeTop()+homeMusic();
+}
+
+function searchBody(){
+  if(!state.q){
+    return state.searchFocus ? recentsBlock() : browseGrid();
+  }
+  if(!state.submitted){
+    return suggestFor(state.q).map(s=>`<button class="trow" onclick="submitQ('${s}')" style="min-height:48px"><span class="act" style="color:var(--sub)">${svg('search')}</span><div class="meta"><div class="t" style="font-weight:400">${s}</div></div><span class="act">${svg('arrowUp')}</span></button>`).join('');
+  }
+  const type=chipTypes[state.chip];
+  const list=resultsAll.filter(x=>x.type===type);
+  const head=(state.chip===0 && /iv|spades/i.test(state.q)) ? spadesHeader() : '';
+  return `
+    <div class="chips" style="padding:4px 0 10px">${chipsSearch.map((c,i)=>`<button class="chip ${state.chip===i?'on':'out'}" onclick="setChip(${i})">${c}</button>`).join('')}</div>
+    ${state.chip===0?topResultCard(state.q):''}
+    ${head}
+    ${list.length?list.map(resultRow).join(''):`<div class="sub" style="padding:28px 0;text-align:center">No ${chipsSearch[state.chip].toLowerCase()} found for "${state.q}"</div>`}`;
+}
+function topResultCard(q){
+  const needle=q.toLowerCase();
+  const x=resultsAll.find(r=>r.t.toLowerCase().includes(needle)) || resultsAll.find(r=>(r.s||'').toLowerCase().includes(needle));
+  if(!x) return '';
+  const im=x.img?IMG[x.img]:null;
+  const click=x.click || (x.track?`playTrack('${x.track}')`:'');
+  return `<div class="grp"><h2 class="h2" style="margin:0">Top result</h2></div>
+  <button class="pcard" style="width:100%;text-align:left;margin-bottom:8px" onclick="${click}">
+    <div class="rnd ${im?'ph':''}" style="width:64px;height:64px;${im?`background-image:url('${im}')`:`background:${x.g||G.dark}`}">${im?'':x.t[0]}</div>
+    <div><div class="t" style="font-size:20px;font-weight:800">${x.t}</div><div class="sub" style="margin-top:2px">${x.type}${x.s?` • ${x.s.replace(/^[^•]*•\s*/,'')}`:''}</div></div>
+  </button>`;
+}
+function vSearch(){
+  return `
+  <div class="top">
+    <div style="display:flex;align-items:center;gap:10px;flex:1">
+      <button class="ib plain" aria-label="Back" onclick="go('home')">${svg('back')}</button>
+      <div style="flex:1;height:40px;background:#242424;border-radius:6px;display:flex;align-items:center;padding:0 12px;gap:8px;color:var(--sub)">
+        ${svg('search')}
+        <input id="q" value="${state.q.replace(/"/g,'&quot;')}" placeholder="What do you want to listen to?" autocomplete="off" oninput="typeQ(this.value)" onfocus="focusSearch()" onkeydown="if(event.key==='Enter'){event.preventDefault();submitQ(this.value)}" style="background:none;border:0;outline:none;color:var(--text);font-size:15px;flex:1;min-width:0">
+        <button id="sclear" class="ib plain" onclick="typeQ('')" aria-label="Clear" style="visibility:${state.q?'visible':'hidden'}">${svg('x')}</button>
+      </div>
+    </div>
+  </div>
+  <div id="sbody" style="margin-top:12px">${searchBody()}</div>`;
+}
+
+function vLibrary(){
+  const tabs=['Playlists','Albums','Artists'];
+  let body='';
+  if(state.libChip===0){
+    const sub=state.libSub;
+    let rows=libRows.filter(r=> sub==='all' || (sub==='you' ? r.s.includes('kaaru') : r.s.includes('Tugtugin')));
+    if(state.libSort==='az') rows=[...rows].sort((a,b)=>a.t.localeCompare(b.t));
+    if(state.libSort==='creator') rows=[...rows].sort((a,b)=>(a.s||'').localeCompare(b.s||''));
+    body=`<div class="chips" style="padding:0 0 10px">${[['all','All'],['you','By you'],['spotify','By Tugtugin']].map(([k,l])=>`<button class="chip sm ${sub===k?'on':'out'}" onclick="setLibSub('${k}')">${l}</button>`).join('')}</div>`
+      + (state.libGrid
+        ? `<div class="genres" style="grid-template-columns:1fr 1fr;gap:10px">${rows.map(r=>`<button onclick="${r.click||''}" style="text-align:left;background:none;border:0;color:var(--text)"><div class="ph" style="width:100%;aspect-ratio:1;border-radius:8px;background-image:url('${r.img?IMG[r.img]:''}');background-color:#2a2a2a;background-size:cover"></div><div class="t" style="font-size:14px;margin-top:6px">${r.t}</div><div class="sub" style="font-size:12px">${r.s.replace('kaaru',who())}</div></button>`).join('')}</div>`
+        : `<div class="list">${rows.map(r=>trow({t:r.t,s:r.s.replace('kaaru',who()),g:r.g,txt:r.txt,img:r.img,round:r.round},{click:r.click})).join('')}</div>`);
+  }else if(state.libChip===2){
+    body=`<button class="trow" onclick="openSub('artist','spades')"><div class="rnd c ph" style="background-image:url('${IMG.spades}')"></div><div class="meta"><div class="t">IV OF SPADES</div><div class="s">Artist</div></div></button>
+      <button class="trow" onclick="openSub('artist','zild')"><div class="rnd c ph" style="background-image:url('${IMG.zild}')"></div><div class="meta"><div class="t">Zild</div><div class="s">Artist</div></div></button>
+      <button class="trow" onclick="openSub('artists')"><div class="rnd c" style="background:#2a2a2a">${svg('plus')}</div><div class="meta"><div class="t">Add artists</div></div></button>`;
+  }else{
+    body=`<div class="empty" style="padding:30px 0"><h3>Nothing here yet</h3><p class="muted">Items you save or create will show here.</p></div>`;
+  }
+  return `
+  <div class="top">
+    <div class="h1" style="font-size:24px">Your Library</div>
+    <div style="display:flex;gap:18px;color:var(--text)"><button class="ib plain" aria-label="Search" onclick="openSub('libsearch')">${svg('search')}</button><button class="ib plain" aria-label="Create" onclick="openSheet('create')">${svg('plus')}</button></div>
+  </div>
+  <div class="chips">${tabs.map((l,i)=>`<button class="chip ${state.libChip===i?'on':''}" onclick="setLibChip(${i})">${l}</button>`).join('')}</div>
+  <div class="row-btns" style="margin:4px 0 8px"><button class="sub" style="display:flex;align-items:center;gap:8px;background:none;border:0;color:var(--sub)" onclick="openSheet('libsort')">${svg('sort')} ${state.libSort==='az'?'Alphabetical':state.libSort==='creator'?'Creator':'Recents'}</button><span class="sp"></span><button class="ib plain" aria-label="Grid view" onclick="toggleLibGrid()">${svg('grid')}</button></div>
+  ${body}`;
+}
+
+
+
+/* Sub-screens */
+function opmArtistView(o){
+  const f=state.following[o.id];
+  return `
+  <div class="artist-hero ph" style="background-image:url('${o.img}')"><div class="fade" style="background:linear-gradient(rgba(0,0,0,.18) 0%,rgba(0,0,0,.38) 45%,var(--bg) 98%)"></div>
+    <button class="ib dark" aria-label="Back" onclick="back()">${svg('back')}</button>
+    <button class="ib dark more" aria-label="More" onclick="openSheet('artist')">${svg('more')}</button>
+    <h1>${o.n}</h1>
+    <div class="meta">${svg('verified')} <span>Verified artist</span></div>
+    <div class="meta sub" style="color:var(--sub)">${o.l}</div>
+  </div>
+  ${artistTabs(o.id)}
+  <div class="row-btns" style="margin-top:12px">
+    <button class="pill ${f?'solid':''}" onclick="toggleFollow('${o.id}')">${f?'Following':'Follow'}</button>
+    <button class="ib plain" aria-label="Download" onclick="toast('Downloading ${o.n}.')">${svg('download')}</button>
+    <span class="sp"></span>
+    <button class="ib plain" aria-label="Shuffle" style="color:var(--green)" onclick="toggleShuffle()">${svg('shuffle')}</button>
+    <button class="play-g" aria-label="Play" onclick="playArtist('${o.id}')">${svg('play','fill')}</button>
+  </div>
+  ${h2('Popular')}
+  ${o.pop.map((p,i)=>`<div class="trow" style="min-height:56px" onclick="playArtistTrack('${o.id}',${i})"><span class="num" style="width:14px;color:var(--sub);font-size:14px;align-self:center;line-height:1">${i+1}</span><div class="rnd ph" style="background-image:url('${o.img}')"></div><div class="meta"><div class="t">${p[0]}</div><div class="s">${p[1]}</div></div><div class="act">${svg('check')}${more({t:p[0],s:o.n,a:o.n,img:o.id})}</div></div>`).join('')}
+  <div style="text-align:center;margin:8px 0"><button class="pill" onclick="openSub('browse','${o.n}')">See more</button></div>
+  ${h2('Fans also like')}
+  <div class="hscroll">
+    ${OPM.filter(x=>x.id!==o.id).slice(0,5).map(x=>`<button class="jcard" onclick="openSub('artist','${x.id}')"><div class="art round ph" style="background-image:url('${x.img}');background-color:#2a2a2a"></div><div class="t" style="font-size:14px">${x.n}</div></button>`).join('')}
+  </div>`;
+}
+function artistTabs(id){
+  return `<div class="chips" style="padding:2px 0 0"><button class="chip sm on">Home</button><button class="chip sm out" onclick="openSub('releases','${id}')">Releases</button></div>`;
+}
+function artistView(id){
+  const oa=OPM.find(x=>x.id===id);
+  if(oa && id!=='spades' && id!=='tothapi') return opmArtistView(oa);
+  const a= id==='spades' ? {n:'IV OF SPADES',l:'7.3M monthly listeners',img:IMG.spades,g:G.spades,verified:true} : id==='kensuke' ? {n:'kensuke ushio',l:'1.1M monthly listeners',g:'linear-gradient(170deg,#c99a5c,#2a1a10)',verified:true} : {n:'Tothapi',l:'1.6M monthly listeners',img:IMG.tothapi,g:G.warm,verified:true};
+  const heroSt=a.img?`background-image:url('${a.img}')`:`background:${a.g}`;
+  const heroFade=a.img?'style="background:linear-gradient(rgba(0,0,0,.18) 0%,rgba(0,0,0,.38) 45%,var(--bg) 98%)"':'';
+  const f=state.following[id];
+  if(id==='spades'){
+    const ct=currentTrack();
+    const popRow=(p,i)=>{
+      const on=ct && ct.t===p[0];
+      return `<div class="trow" style="min-height:60px" onclick="playSpades(${i})"><span class="num" style="width:16px;color:var(--sub);font-size:15px;align-self:center;line-height:1">${i+1}</span><div class="rnd ph" style="background-image:url('${IMG[p[2]]}')"></div><div class="meta"><div class="t">${p[0]}</div><div class="s">${p[1]}</div></div><div class="act">${on?svg('check'):''}${more({t:p[0],s:'IV OF SPADES',a:'IV OF SPADES',img:p[2]})}</div></div>`;
+    };
+    const relRow=(t,s,img,click,kick)=>`<button class="release" onclick="${click}"><div class="thumb ph" style="background-image:url('${img}')"></div><div>${kick?`<div class="s" style="display:flex;align-items:center;gap:6px;margin-bottom:3px">${kick}</div>`:''}<div class="t">${t}</div><div class="s">${s}</div></div></button>`;
+    return `
+    <div class="artist-bar" id="artistBar" style="--hero:url('${IMG.spadesphoto}')">
+      <button class="ib plain" aria-label="Back" onclick="back()">${svg('back')}</button>
+      <span class="ab-title">IV OF SPADES</span>
+      <button class="ib plain" aria-label="More" onclick="openSheet('artist')">${svg('more')}</button>
+    </div>
+    <div class="artist-hero ph" style="background-image:url('${IMG.spadesphoto}');background-position:center 42%!important"><div class="fade" style="background:linear-gradient(rgba(0,0,0,.1) 0%,rgba(0,0,0,.28) 45%,var(--bg) 98%)"></div>
+      <h1>${a.n}</h1>
+      <div class="artist-verified">${svg('verified','')} <span>Verified by Spotify</span></div>
+    </div>
+    <div class="artist-listeners">${a.l}</div>
+    <div class="artist-id">
+      <div class="ava ph" style="background-image:url('${IMG.artistavatar}')"></div>
+      <button class="pill" onclick="toggleFollow('${id}')">${f?'Following':'Follow'}</button>
+      <span class="sp"></span>
+      <button class="ib plain" aria-label="Shuffle" style="color:var(--green)" onclick="toggleShuffle()">${svg('shuffle')}</button>
+      <button class="play-g" aria-label="Play" onclick="playSpades(0)">${svg('play','fill')}</button>
+    </div>
+    <button class="newtrack" onclick="openSub('album','tropical')"><span class="cov ph" style="background-image:url('${IMG.tropicalcover}')"></span><span>Listen to the new track</span><span class="sp"></span>${svg('chevron')}</button>
+    ${h2('Popular')}
+    ${spadesPopular.map(popRow).join('')}
+    <div style="text-align:center;margin:10px 0 4px"><button class="pill" onclick="openSub('browse','IV OF SPADES')">See more</button></div>
+    ${h2('Artist Pick')}
+    <button class="artist-pick" onclick="openSub('browse','IV OF SPADES: The Complete Playlist')">
+      <span style="position:absolute;inset:0;background-image:url('${IMG.artistpick2}');background-size:cover;background-position:center"></span>
+      <span class="shade"></span>
+      <span class="tag"><span class="av ph" style="background-image:url('${IMG.artistavatar}')"></span>&lsquo;Susundan&rsquo; out now</span>
+      <span class="meta"><span class="cov ph" style="background-image:url('${IMG.spades}')"></span><span style="min-width:0"><span class="t">IV OF SPADES: The Complete Playlist</span><span class="s">Playlist</span></span></span>
+    </button>
+    <div class="grp" style="margin-bottom:12px"><h2 class="h2" style="margin:0">Popular releases</h2><button class="link-sub" onclick="openSub('releases','spades')">Show all</button></div>
+    ${relRow('TROPICAL DREAM','Album • 2026',IMG.tropicalcover,"openSub('album','tropical')",svg('calendar')+' Releases in 13 days')}
+    ${relRow('Everybody','Single • 2026',IMG.tropicalcover,"openSub('album','tropical')",'New release')}
+    ${relRow('Andalucia','Album • 2025',IMG.andalucia,"openSub('album','andalucia')")}
+    ${relRow('CLAPCLAPCLAP!','Album • 2019',IMG.clap,"openSub('album','clap')")}
+    ${relRow('Mundo','Single • 2018',IMG.mundo3,"openSub('album','mundo')")}
+    <div style="text-align:center;margin:10px 0 4px"><button class="pill" onclick="openSub('releases','spades')">See discography</button></div>
+    ${h2('Featuring IV OF SPADES')}
+    <div class="hscroll">
+      <button class="jcard" onclick="openSub('browse','This is IV OF SPADES')"><div class="art ph" style="background-image:url('${IMG.thisis}')"></div><div class="t">This is IV OF SPADES</div><div class="fsub">This is IV OF SPADES. The essential tracks, all in one place.</div></button>
+      <button class="jcard" onclick="openSub('radio','unique')"><div class="art ph" style="background-image:url('${IMG.radio}')"></div><div class="t">IV OF SPADES Radio</div><div class="fsub">Cup of Joe, IV OF SPADES, fitterkarma, Rico Blanco, and more</div></button>
+    </div>
+    ${h2('Release countdown')}
+    <button class="count-card" onclick="openSub('album','tropical')"><span class="cov ph" style="background-image:url('${IMG.tropicalcover}')"></span><span class="meta"><span class="rel">${svg('calendar')} Releases in 13 days</span><span class="t">TROPICAL DREAM</span></span>${svg('chevron')}</button>
+    ${h2('About')}
+    <div class="about-card">
+      <div class="pic ph" style="background-image:url('${IMG.spadesphoto}')"></div>
+      <div class="foot"><div><div class="t">IV OF SPADES ${svg('verified')}</div><div class="s">7.3M monthly listeners</div></div><button class="pill" onclick="toggleFollow('${id}')">${f?'Following':'Follow'}</button></div>
+    </div>
+    ${h2('Fans also like')}
+    <div class="hscroll">
+      <button class="fans" onclick="openSub('artist','benben')"><div class="pic ph" style="background-image:url('${IMG.benben2}')"></div><div class="t">Ben&amp;Ben</div></button>
+      <button class="fans" onclick="openSub('artist','rob')"><div class="pic ph" style="background-image:url('${IMG.rob2}')"></div><div class="t">Rob Deniel</div></button>
+    </div>`;
+  }
+  return `
+    <div class="artist-hero ${a.img?'ph':''}" style="${heroSt}"><div class="fade" ${heroFade}></div>
+      <button class="ib dark" aria-label="Back" onclick="back()">${svg('back')}</button>
+      <h1>${a.n}</h1>
+      <div class="meta">${svg('verified')} <span>Verified artist</span></div>
+    </div>
+    ${artistTabs(id)}
+    <div class="sub" style="margin:10px 0 8px">${a.l}</div>
+    <div class="row-btns">
+      <button class="pill" onclick="toggleFollow('${id}')">${f?'Following':'Follow'}</button>
+      <button class="ib plain" aria-label="Download" onclick="toast('Downloading ${a.n}.')">${svg('download')}</button>
+      <span class="sp"></span>
+      <button class="ib plain" aria-label="Shuffle" style="color:var(--green)" onclick="toggleShuffle()">${svg('shuffle')}</button>
+      <button class="play-g" aria-label="Play" onclick="playArtist('${id}')">${svg('play','fill')}</button>
+    </div>
+    ${h2('Credits')}
+    ${[['Tothapi','Main artist • Composer • Producer'],['Credit name 1','Composer • Lyricist'],['Credit name 2','Lyricist • Recording engineer']].map((c,i)=>`<div class="trow" style="min-height:56px"><div class="meta"><div class="t">${c[0]}</div><div class="s">${c[1]}</div></div><button class="pill follow ${state.following['credit-'+i]?'solid':''}" onclick="toggleFollow('credit-${i}')">${state.following['credit-'+i]?'Following':'Follow'}</button></div>`).join('')}
+    ${h2('Explore Tothapi')}
+    <div class="hscroll">
+      <div class="jcard" style="width:130px"><div class="art ph" style="width:130px;height:170px;background-image:url('${IMG.tothapi}');background-color:#2a2a2a"></div><div class="t" style="font-size:14px">Songs by Tothapi</div></div>
+      <div class="jcard" style="width:130px"><div class="art" style="width:130px;height:170px;background:${G.dark}"></div><div class="t" style="font-size:14px">Similar to Tothapi</div></div>
+      <div class="jcard" style="width:130px"><div class="art" style="width:130px;height:170px;background:${G.warm3}"></div><div class="t" style="font-size:14px">Similar to Panata</div></div>
+    </div>`;
+}
+
+function playlistView(){
+  return `
+  <div class="hero">
+    <div class="top" style="position:relative;z-index:2"><button class="ib dark" aria-label="Back" onclick="back()">${svg('back')}</button><span></span><button class="ib dark" aria-label="More" onclick="openSheet('playlist')">${svg('more')}</button></div>
+    <div class="pl-search">${svg('search')}<input id="plq" value="${(state.plQuery||'').replace(/"/g,'&quot;')}" placeholder="Find in playlist" autocomplete="off" oninput="setPlQuery(this.value)"></div>
+    <div class="pl-art ph" style="background-image:url('${IMG[state.plCover||'tothapi']}');background-color:#7a4220"></div>
+    <div style="font-size:26px;font-weight:800">Panata</div>
+    <div class="sub" style="display:flex;align-items:center;gap:8px;margin-top:8px"><span class="rnd" style="width:22px;height:22px;border-radius:50%;background:${G.gold};font-size:10px;display:inline-grid">+</span><span style="color:var(--text);font-weight:600">${who()}</span></div>
+    <div class="sub" style="margin:6px 0 4px;display:flex;align-items:center;gap:6px">${svg('globe')} ${state.plTracks.length} ${state.plTracks.length===1?'song':'songs'} • 4 min</div>
+    <div class="row-btns" style="margin-top:10px;margin-bottom:0">
+      <button class="ib plain" aria-label="Add songs" onclick="go2('addsongs')">${svg('plusCircle')}</button>
+      <button class="ib plain" aria-label="Download" onclick="downloadPlaylist()">${svg('download')}</button>
+      <button class="ib plain" aria-label="Share" onclick="openSheet('share')">${svg('share')}</button>
+      <span class="sp"></span>
+      <button class="ib plain" aria-label="Shuffle" style="color:var(--green)" onclick="shufflePlaylist()">${svg('shuffle')}</button>
+      <button class="play-g" aria-label="Play" onclick="togglePlay()">${svg('play','fill')}</button>
+    </div>
+  </div>
+  <div class="gap-chips" style="margin-top:12px">
+    <button class="pill" onclick="duplicatePlaylist()">${svg('newPl')} Duplicate</button>
+    <button class="pill" onclick="openSheet('plsort')">${svg('sort')} Sort</button>
+    <button class="pill ${state.selectMode?'solid':''}" onclick="toggleSelectMode()">${svg('check')} Select</button>
+  </div>
+  ${state.selectMode?`<div class="selbar"><span class="sub">${selectedCount()} selected</span><button class="link-g" onclick="selectAllTracks()">Select all</button><button class="pill" onclick="queueSelected()">Add to queue</button><button class="pill" onclick="removeSelected()">Remove</button></div>`:''}
+  <div id="pllist" style="margin-top:${state.selectMode?'0':'14px'}">${plRowsHTML()}</div>
+  <div class="grp" style="margin-top:20px"><div><h2 class="h2" style="margin:0 0 4px">Recommended Songs</h2><div class="sub">Based on the songs in this playlist</div></div></div>
+  ${recommended.map(r=>`<div class="trow"><div class="rnd ${r.img?'ph':''}" style="${r.img?`background-image:url('${IMG[r.img]}')`:`background:${r.g}`}"></div><div class="meta"><div class="t">${r.t}</div><div class="s">${r.s}</div></div><button class="ib plain" aria-label="Add ${r.t}" onclick="addRecommended('${r.t}')">${svg('plusCircle')}</button></div>`).join('')}
+  <div style="text-align:center;margin:14px 0"><button class="pill solid" onclick="refreshRecommendations()">Refresh</button></div>`;
+}
+function plRowsHTML(){
+  const q=(state.plQuery||'').toLowerCase();
+  let list=state.plTracks.filter(p=>!q||p.t.toLowerCase().includes(q));
+  if(state.plSort==='az') list=[...list].sort((a,b)=>a.t.localeCompare(b.t));
+  else if(state.plSort==='recent') list=[...list].reverse();
+  else if(state.plSort==='creator') list=[...list].sort((a,b)=>(a.s||'').localeCompare(b.s||''));
+  if(!list.length) return `<div class="sub" style="padding:24px 0;text-align:center">No songs match "${state.plQuery}".</div>`;
+  return list.map(p=>{
+    const on=!!state.selected[p.t];
+    return `<div class="trow" onclick="${state.selectMode?`toggleSelectTrack('${p.t.replace(/'/g,"\\'")}')`:`playTrack('${p.id||'panata'}')`}">
+      ${state.selectMode?`<span class="selbox ${on?'on':''}">${on?svg('tick'):''}</span>`:''}
+      <div class="rnd ${p.img?'ph':''}" style="${p.img?`background-image:url('${IMG[p.img]}')`:`background:${p.g}`}"></div>
+      <div class="meta"><div class="t">${p.t}</div><div class="s">${p.s}</div></div>
+      <div class="act">${more(p)}</div>
+    </div>`;
+  }).join('');
+}
+function setPlQuery(v){ state.plQuery=v; const el=document.getElementById('pllist'); if(el) el.innerHTML=plRowsHTML(); }
+function selectedCount(){ return Object.keys(state.selected).filter(k=>state.selected[k]).length; }
+function toggleSelectMode(){ state.selectMode=!state.selectMode; state.selected={}; render(); }
+function toggleSelectTrack(t){ state.selected[t]=!state.selected[t]; render(); }
+function selectAllTracks(){
+  const all=state.plTracks.every(p=>state.selected[p.t]);
+  state.selected={};
+  if(!all) state.plTracks.forEach(p=>state.selected[p.t]=true);
+  render();
+}
+function queueSelected(){
+  const picked=state.plTracks.filter(p=>state.selected[p.t]);
+  picked.forEach(p=>state.queue.push({t:p.t,a:p.s,img:p.img,g:p.g}));
+  toast(picked.length?`Added ${picked.length} ${picked.length===1?'song':'songs'} to queue.`:'Select a song first.');
+  state.selected={}; state.selectMode=false; render();
+}
+function removeSelected(){
+  const n=selectedCount();
+  state.plTracks=state.plTracks.filter(p=>!state.selected[p.t]);
+  state.selected={}; state.selectMode=false;
+  toast(n?`Removed ${n} ${n===1?'song':'songs'} from this playlist.`:'Select a song first.');
+  render();
+}
+function duplicatePlaylist(){
+  libRows.unshift({t:'Panata (copy)',s:'Playlist • kaaru',img:state.plCover||'tothapi',click:"openSub('playlist')"});
+  toast('Playlist duplicated.');
+  render();
+}
+function downloadPlaylist(){ toast('Downloading Panata for offline listening.'); render(); }
+function shufflePlaylist(){ state.shuffle=true; state.playing=true; toast('Shuffling Panata.'); render(); }
+function addRecommended(t){
+  if(state.plTracks.some(p=>p.t===t)){ toast('Already in this playlist.'); return; }
+  const r=recommended.find(x=>x.t===t);
+  state.plTracks.push({t:r.t,s:r.s,img:r.img,g:r.g,id:'panata'});
+  toast('Added '+t+' to Panata.');
+  render();
+}
+function refreshRecommendations(){ state.recOffset=((state.recOffset||0)+1)%recommended.length; toast('Recommendations refreshed.'); render(); }
+
+function releaseById(id){ return RELEASES[id]||RELEASES.susundan; }
+function releaseView(id){
+  const r=releaseById(id);
+  const art=r.img?IMG[r.img]:null;
+  const artistImg=r.aid?IMG[r.aid]:null;
+  const saved=!!state.savedReleases[id];
+  const also=r.aid==='dilaw'
+    ?[{t:'OPM Says Chillax',s:'Playlist • Tugtugin',g:G.teal,click:"openSub('browse','OPM Says Chillax')"},{t:'Dilaw Mix',s:'Made for you • Tugtugin',img:'dilaw',click:"openSub('mix','Dilaw%20Mix')"},{t:'OPM Favorites',s:'Playlist • Tugtugin',g:G.gold,click:"openSub('browse','OPM Favorites')"}]
+    :[{t:'OPM Says Chillax',s:'Playlist • Tugtugin',g:G.teal,click:"openSub('browse','OPM Says Chillax')"},{t:'OPM Favorites',s:'Playlist • Tugtugin',g:G.gold,click:"openSub('browse','OPM Favorites')"},{t:'IV OF SPADES Mix',s:'Made for you • Tugtugin',img:'spades',click:"openSub('mix','IV%20OF%20SPADES%20Mix')"}];
+  const moreRow=(r.more&&r.more.length)
+    ?`${grp(r.moreTitle,`<button class="link-g" onclick="openSub('releases','${r.aid||'spades'}')">Show all</button>`)}${cardRow('',r.more,false)}`
+    :'';
+  const tint=releaseTint(r);
+  return `
+  <div class="rel-wrap" style="background-image:${releaseBg(tint)};background-repeat:no-repeat;background-size:100% 660px">
+  <div class="hero rel-hero" style="background:none">
+    <button class="ib dark rel-back" aria-label="Back" onclick="back()">${svg('back')}</button>
+    <button class="ib dark rel-more" aria-label="More" onclick="openSheet('release')">${svg('more')}</button>
+    <div class="pl-art ${art?'ph':''}" style="width:200px;height:200px;${art?`background-image:url('${art}')`:`background:${r.g}`}"></div>
+    <div style="font-size:24px;font-weight:800;margin-top:4px">${r.t}</div>
+    ${artistImg?`<button onclick="openSub('artist','${r.aid}')" style="display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--text)"><span class="rnd c ph" style="width:26px;height:26px;background-image:url('${artistImg}')"></span><span style="font-size:14px;font-weight:700">${r.a}</span></button>`:`<div class="sub" style="margin-top:8px">${r.a}</div>`}
+    <div class="sub" style="margin-top:10px">${r.meta}</div>
+    <div class="row-btns" style="margin-top:8px">
+      <button class="ib plain" aria-label="Save to library" onclick="toggleReleaseSaved('${id}')" style="${saved?'color:var(--green)':''}">${svg(saved?'check':'plusCircle')}</button>
+      <button class="ib plain" aria-label="Download" onclick="toast('Downloading ${r.t}.')">${svg('download')}</button>
+      <button class="ib plain" aria-label="Share" onclick="openSheet('share')">${svg('share')}</button>
+      <span class="sp"></span>
+      <button class="ib plain" aria-label="Shuffle" style="color:${state.shuffle?'var(--green)':'var(--sub)'}" onclick="toggleShuffle()">${svg('shuffle')}</button>
+      <button class="play-g" aria-label="Play" onclick="playRelease('${id}',0)">${svg('play','fill')}</button>
+    </div>
+  </div>
+  ${r.upcoming?`<div class="label" style="margin-top:8px">Release countdown</div>
+  <div class="upcard">
+    <div class="upcard-art ph" style="background-image:url('${IMG.tropical}')"><span class="upcard-badge">${svg('clock')} Releases in 13 days</span></div>
+    <div class="upcard-body">
+      <div style="min-width:0"><div class="upcard-title">TROPICAL DREAM</div><div class="sub" style="margin-top:4px">2026 • Upcoming release</div></div>
+      <button class="pill" onclick="togglePreSave()">${state.preSaved?'Pre-saved '+svg('check'):'Pre-save'}</button>
+    </div>
+  </div>`:''}
+  ${r.tracks.map((t,i)=>`<div class="trow" onclick="playRelease('${id}',${i})"><div class="meta"><div class="t">${t[0]}</div><div class="s">${t[1]}</div></div><div class="act">${more({t:t[0],s:t[1],a:t[1],g:r.g})}</div></div>`).join('')}
+  <div class="sub" style="margin:16px 0 4px">${r.count}</div>
+  ${r.upcoming?`<div class="grp" style="margin-top:12px"><h2 class="h2" style="margin:0">Credits</h2><button class="link-g" onclick="openSheet('credits')">Show all</button></div>
+  <div class="trow" style="min-height:56px"><div class="meta"><div class="t">IV OF SPADES</div><div class="s">Main Artist • Composer • Producer</div></div><button class="pill follow ${state.following['credit-iv']?'solid':''}" onclick="toggleFollow('credit-iv')">${state.following['credit-iv']?'Following':'Follow'}</button></div>
+  ${cardRow('Explore IV OF SPADES',[{t:'Songs by IV OF SPADES',s:'Playlist',g:G.warm2},{t:'Similar to IV OF SPADES',s:'Playlist',g:G.dark},{t:'Similar to TROPICAL DREAM',s:'Playlist',g:G.warm3}],false)}`:''}
+  ${moreRow}
+  ${cardRow('You might also like',also,false)}
+  </div>`;
+}
+function playRelease(id,i){
+  const r=releaseById(id);
+  const t=r.tracks[i]||r.tracks[0];
+  playNamed(t[0],t[1],r.g,r.img||null,'',r.type+' • '+r.t);
+}
+
+function editView(){
+  return `
+  <div class="subhead"><button class="ib plain" aria-label="Back" onclick="openSub('playlist')">${svg('back')}</button><span style="font-size:18px;font-weight:700">Edit playlist</span><button class="link-g" onclick="saveEdit()">Save</button></div>
+  <div class="trow" style="margin-top:10px"><button class="ib plain" aria-label="Remove Panata" onclick="removeFromPlaylist('Panata')">${svg('minus')}</button><div class="rnd ph" style="background-image:url('${IMG[state.plCover||'tothapi']}')"></div><div class="meta"><div class="t">Panata</div><div class="s">Tothapi</div></div><span class="act">${svg('drag')}</span></div>
+  <div style="position:absolute;left:14px;right:14px;bottom:20px"><button class="pill" style="width:100%;height:44px;font-size:15px" onclick="selectFromEdit()">Select</button></div>`;
+}
+
+function nameView(){
+  const cov=IMG[state.plCover||'tothapi'];
+  return `
+  <div class="subhead"><button class="pill" onclick="openSub('playlist')">Cancel</button><span style="font-size:17px;font-weight:700">Name &amp; details</span><button class="link-g" onclick="saveName()">Save</button></div>
+  <div style="display:flex;gap:14px;align-items:center;margin-top:18px">
+    <button class="ph" onclick="openSheet('cover')" aria-label="Change playlist cover" style="width:110px;height:110px;border-radius:4px;background-image:url('${cov}');background-color:#7a4220;position:relative;display:grid;place-items:center"><span style="position:absolute;right:6px;bottom:6px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.6);display:grid;place-items:center;color:#fff">${svg('pencil')}</span></button>
+    <input class="field" id="plnameinput" value="Panata" style="font-size:18px;font-weight:600">
+  </div>
+  <input class="field" placeholder="Add description" style="margin-top:18px">
+  <button class="srow" style="width:100%;text-align:left" onclick="togglePrivatePl()">${svg('lock')}<div class="meta"><div class="t">Make private</div></div><span class="pre ${state.privatePl?'':'gray'}">${state.privatePl?'On':'Off'}</span></button>
+  <button class="srow" style="width:100%;text-align:left;color:var(--red)" onclick="deletePlaylist()"><span style="color:var(--red)">${svg('x')}</span><span class="t" style="color:var(--red)">Delete playlist</span></button>`;
+}
+
+function statsView(){
+  const empty=(t)=>`<div class="sub" style="font-size:13px;line-height:1.4;margin-top:6px">${t}</div>`;
+  const card=(title,inner,bg)=>`<div style="background:${bg};border-radius:10px;padding:14px;min-height:112px"><div style="font-size:13px;font-weight:700;margin-bottom:6px;min-height:36px;line-height:18px">${title}</div>${inner}</div>`;
+  return `
+  <div class="top" style="margin-bottom:6px"><button class="ib plain" aria-label="Back" onclick="back()">${svg('back')}</button><div style="flex:1;text-align:center;font-weight:700">Listening stats</div><span style="width:22px"></span></div>
+  <div class="h2" style="margin-top:14px">This week</div>
+  <div class="sub" style="margin-top:-8px">Nov 23 – 29</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">
+    ${card('Minutes listened',`<div style="font-size:28px;font-weight:800">0</div>`,'var(--card2)')}
+    ${card('Top songs',empty('Play some music to get your top song.'),'var(--card2)')}
+    ${card('Top artist',empty('Play some music to get your top artist.'),'var(--card2)')}
+    ${card('Top song',empty('Play some music to get your top song.'),'var(--card2)')}
+  </div>
+  <div class="h2" style="margin-top:22px">Past weeks</div>
+  ${['Nov 16 – 22','Nov 9 – 15','Nov 2 – 8','Oct 26 – Nov 1'].map(w=>`<div class="trow" style="min-height:56px;opacity:.55"><div class="meta"><div class="t">${w}</div><div class="s">No listening stats for this week</div></div></div>`).join('')}`;
+}
+const SETTINGS_ROWS=[
+  ['account','user','Account','Local profile • No login needed'],
+  ['content','note','Content and display','Canvas • Allow explicit content'],
+  ['privacy','lock','Privacy','Private session • Nothing is shared'],
+  ['playback','speaker','Playback','Gapless playback • Autoplay'],
+  ['notifications','bell','Notifications','On this device'],
+  ['devices','devices','Apps and devices','Connect to a device'],
+  ['data','cloud','Data-saving and offline','Data saver • Downloads'],
+  ['quality','bars','Media quality','Streaming and download quality'],
+  ['about','info','About and support','Version • Privacy policy']
+];
+function settingsView(){
+  return `
+  <div class="subhead"><button class="ib plain" aria-label="Back" onclick="back()">${svg('back')}</button><span style="font-size:17px;font-weight:700">Settings</span><span style="width:36px"></span></div>
+  <button class="pcard" style="width:100%;text-align:left;margin-top:8px" onclick="openSetting('account')"><div class="avatar" style="width:50px;height:50px;font-size:18px">${who().charAt(0).toUpperCase()}</div><div><div class="t" style="font-size:18px;font-weight:700">${who()}</div><div class="sub">Local profile</div></div></button>
+  <div class="stiles" style="margin-top:12px">
+    <button class="stile" onclick="toggleSaver()">${svg('bars')}<div class="t">Data saver mode</div><div class="s" style="color:${state.dataSaver?'var(--green)':'var(--sub)'}">${state.dataSaver?'Always on':'Always off'}</div></button>
+    <button class="stile" onclick="openSheet('private')">${svg('eye')}<div class="t">Private session</div><div class="s" style="color:${state.priv?'var(--green)':'var(--sub)'}">${state.priv?'On':'Off'}</div></button>
+  </div>
+  ${SETTINGS_ROWS.map(r=>`<button class="srow" onclick="openSetting('${r[0]}')">${svg(r[1])}<div class="meta"><div class="t">${r[2]}</div><div class="s">${r[3]}</div></div>${svg('chevR')}</button>`).join('')}`;
+}
+function openSetting(k){ state.setting=k; state.sheet='setting'; render(); }
+function toggleOpt(k){ state.opts[k]=!state.opts[k]; render(); }
+function setQuality(q){ state.quality=q; render(); }
+function settingSheet(){
+  const k=state.setting||'account';
+  const head=(t)=>`<div class="grab"></div><div style="font-size:18px;font-weight:700;margin-bottom:10px">${t}</div>`;
+  const row=(label,on,fn,sub='')=>`<button class="mrow" onclick="${fn}"><span style="display:flex;flex-direction:column"><span>${label}</span>${sub?`<span class="sub" style="font-size:12px">${sub}</span>`:''}</span><span class="pre ${on?'':'gray'}">${on?'On':'Off'}</span></button>`;
+  if(k==='account') return head('Account')+`<div class="pcard" style="margin:0 0 12px"><div class="avatar" style="width:50px;height:50px;font-size:18px">${who().charAt(0).toUpperCase()}</div><div><div class="t" style="font-size:18px;font-weight:700">${who()}</div><div class="sub">Local profile</div></div></div><button class="mrow" onclick="closeAll();openOnboard(0)">${svg('pencil')} Edit name</button><button class="mrow" onclick="closeAll();openSub('stats')">${svg('chart')} Listening stats</button>`;
+  if(k==='content') return head('Content and display')+row('Canvas',state.opts.canvas,"toggleOpt('canvas')")+row('Allow explicit content',state.opts.explicit,"toggleOpt('explicit')");
+  if(k==='privacy') return head('Privacy')+row('Private session',state.priv,'togglePriv()','Nothing is shared')+`<button class="mrow" onclick="openSheet('private')">${svg('lock')} How private sessions work</button>`;
+  if(k==='playback') return head('Playback')+row('Gapless playback',state.opts.gapless,"toggleOpt('gapless')")+row('Autoplay',state.opts.autoplay,"toggleOpt('autoplay')")+row('Normalize volume',state.opts.normalize,"toggleOpt('normalize')");
+  if(k==='notifications') return head('Notifications')+row('Notifications on this device',state.opts.notify,"toggleOpt('notify')");
+  if(k==='devices') return head('Apps and devices')+`<button class="mrow" onclick="closeAll()">${svg('devices')} This phone <span class="pre">Connected</span></button><button class="mrow" onclick="openSheet('device')">${svg('device')} Connect to a device</button>`;
+  if(k==='data') return head('Data-saving and offline')+row('Data saver mode',state.dataSaver,'toggleSaver()')+row('Download over cellular',state.opts.cell,"toggleOpt('cell')");
+  if(k==='quality') return head('Media quality')+['Automatic','Normal','High'].map(q=>`<button class="mrow" onclick="setQuality('${q}')">${q}<span class="pre">${state.quality===q?svg('check'):''}</span></button>`).join('');
+  return head('About and support')+`<button class="mrow" onclick="toast('Tugtugin 1.0')">${svg('info')} Version 1.0</button><button class="mrow" onclick="toast('Privacy policy opened.')">${svg('lock')} Privacy policy</button><button class="mrow" onclick="toast('Terms opened.')">${svg('note')} Terms of use</button>`;
+}
+function deviceSheet(){
+  const devices=[['This phone','Connected','device'],['Living room speaker','Not connected','speaker'],['Car','Not connected','devices']];
+  return `<div class="grab"></div><div style="font-size:18px;font-weight:700;margin-bottom:10px">Connect to a device</div>
+  ${devices.map(d=>`<button class="mrow" onclick="setDevice('${d[0]}')">${svg(d[2])}<span style="flex:1;text-align:left">${d[0]}</span><span class="pre ${state.device===d[0]?'':'gray'}">${state.device===d[0]?'Connected':d[1]}</span></button>`).join('')}`;
+}
+function plSortSheet(){
+  const opts=[['custom','Custom order'],['recent','Recently added'],['az','Alphabetical'],['creator','Creator']];
+  return `<div class="grab"></div><div style="font-size:18px;font-weight:700;margin-bottom:10px">Sort playlist</div>
+  ${opts.map(o=>`<button class="mrow" onclick="setPlSort('${o[0]}')">${o[1]}<span class="pre">${state.plSort===o[0]?svg('check'):''}</span></button>`).join('')}`;
+}
+function libSortSheet(){
+  const opts=[['recents','Recents'],['az','Alphabetical'],['creator','Creator']];
+  return `<div class="grab"></div><div style="font-size:18px;font-weight:700;margin-bottom:10px">Sort library</div>
+  ${opts.map(o=>`<button class="mrow" onclick="setLibSort('${o[0]}')">${o[1]}<span class="pre">${state.libSort===o[0]?svg('check'):''}</span></button>`).join('')}`;
+}
+function artistSheet(){
+  const id=state.subId||'spades';
+  return `<div class="grab"></div>
+  <button class="mrow" onclick="shareTo('Messages')">${svg('share')} Share</button>
+  <button class="mrow" onclick="openSheet('saved')">${svg('plusCircle')} Add to playlist</button>
+  <button class="mrow" onclick="closeAll();toast('Downloading artist for offline listening.')">${svg('download')} Download</button>
+  <button class="mrow" onclick="closeAll();openSub('radio','mahal')">${svg('globe')} Go to artist radio</button>
+  <button class="mrow" onclick="closeAll();toast('This artist will play less often.')">${svg('minus')} Don't play this artist</button>
+  <button class="mrow" onclick="closeAll();toast('Report sent.')">${svg('info')} Report</button>`;
+}
+function releaseSheet(){
+  const rid=state.subId||'susundan';
+  const r=releaseById(rid);
+  const art=r.img?IMG[r.img]:null;
+  const saved=!!state.savedReleases[rid];
+  return `<div class="grab"></div><div class="trow" style="padding:0 0 14px;border-bottom:1px solid #3a3a3a;margin-bottom:6px"><div class="rnd ${art?'ph':''}" style="${art?`background-image:url('${art}')`:`background:${r.g}`}">${art?'':r.t.charAt(0)}</div><div class="meta"><div class="t">${r.t}</div><div class="s">${r.a}</div></div></div>
+  <button class="mrow" onclick="openSheet('share')">${svg('share')} Share</button>
+  <button class="mrow" onclick="openSheet('saved')">${svg('plusCircle')} Add to playlist</button>
+  <button class="mrow" onclick="toggleReleaseSaved('${rid}')">${svg(saved?'check':'plusCircle')} ${saved?'Remove from':'Add to'} Your Library</button>
+  <button class="mrow" onclick="closeAll();toast('Downloading ${r.t}.')">${svg('download')} Download</button>
+  <button class="mrow" onclick="addToQueue()">${svg('queue')} Add to Queue</button>
+  <button class="mrow" onclick="closeAll();openSub('radio','mahal')">${svg('globe')} Go to album radio</button>
+  <button class="mrow" onclick="closeAll();openSub('artist','${r.aid||'spades'}')">${svg('user')} Go to artist</button>`;
+}
+
+/* Views router */
+function pageHTML(){
+  if(state.sub){
+    const k=state.sub, id=state.subId;
+    if(k==='playlist') return playlistView();
+    if(k==='artist') return artistView(id);
+    if(k==='album') return releaseView(id);
+    if(k==='addsongs') return addSongsView();
+    if(k==='addliked') return addLikedView();
+    if(k==='liked') return likedView();
+    if(k==='radio') return radioView(id);
+    if(k==='browse') return browseView(id);
+    if(k==='recents') return recentsView();
+    if(k==='libsearch') return libSearchView();
+    if(k==='artists') return artistsView();
+    if(k==='mix') return mixView(id);
+    if(k==='releases') return releasesView(id);
+    if(k==='chart') return chartView(id);
+    if(k==='edit') return editView();
+    if(k==='name') return nameView();
+    if(k==='settings') return settingsView();
+    if(k==='stats') return statsView();
+  }
+  return {home:vHome,search:vSearch,library:vLibrary}[state.tab]();
+}
+
+/* Sheets, drawer, dialog, overlays */
+function sheetHTMLOld(kind){
+  if(kind==='track'){
+    const tr=state.sheetTrack || currentTrack();
+    return `<div class="grab"></div>
+    <div class="trow" style="padding:0 0 14px;border-bottom:1px solid #3a3a3a;margin-bottom:6px"><div class="rnd ${tr.img?'ph':''}" style="${tr.img?`background-image:url('${IMG[tr.img]}')`:`background:${tr.g}`}"></div><div class="meta"><div class="t">${tr.t}</div><div class="s">${tr.a}</div></div></div>
+    <button class="mrow" onclick="openSheet('share')">${svg('share')} Share</button>
+    <button class="mrow" onclick="toggleLyricsOn()">${svg('lyrics')} Lyrics <span class="pre ${state.lyricsOn?'':'gray'}">${state.lyricsOn?'On':'Off'}</span></button>
+    <button class="mrow" onclick="toggleSaved()">${svg('heart')} ${state.saved?'Remove from':'Add to'} Liked Songs</button>
+    <button class="mrow" onclick="openSheet('saved')">${svg('plusCircle')} Add to playlist</button>
+    <button class="mrow" onclick="addToQueue()">${svg('queue')} Add to Queue</button>
+    <button class="mrow" onclick="openSheet('queue')">${svg('queue')} Go to Queue</button>
+    <button class="mrow" onclick="goToAlbum()">${svg('note')} Go to album</button>
+    <button class="mrow" onclick="goToArtist()">${svg('user')} Go to artist</button>`;
+  }
+  if(kind==='saved'){
+    return `<div class="grab"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><span style="font-size:18px;font-weight:700">Saved in</span><button class="link-g" onclick="openDialog()">New playlist</button></div>
+    ${savedLists.map(l=>{ const on=!!state.inList[l.n]; return `<button class="trow" onclick="toggleList('${l.n.replace(/'/g,"\\'")}')" style="min-height:56px"><div class="rnd" style="background:${l.g}">${l.ic?'':l.n[0]}</div><div class="meta"><div class="t">${l.n}</div><div class="s">${l.s}</div></div><span class="act">${on?svg('check'):svg('plusCircle')}</span></button>`; }).join('')}`;
+  }
+  if(kind==='playlist'){
+    return `<div class="grab"></div>
+    <div class="trow" style="padding:0 0 14px;border-bottom:1px solid #3a3a3a;margin-bottom:6px"><div class="rnd ph" style="background-image:url('${IMG[state.plCover||'tothapi']}')"></div><div class="meta"><div class="t">Panata</div><div class="s">by ${who()} • Public playlist</div></div></div>
+    <button class="mrow" onclick="openSheet('share')">${svg('share')} Share</button>
+    <button class="mrow" onclick="closeAll();downloadPlaylist()">${svg('download')} Download</button>
+    <button class="mrow" onclick="closeAll();openSub('addsongs')">${svg('plusCircle')} Add to this playlist</button>
+    <button class="mrow" onclick="closeAll();go2('edit')">${svg('edit')} Edit playlist</button>
+    <button class="mrow" onclick="closeAll();go2('name')">${svg('pencil')} Name &amp; details</button>
+    <button class="mrow" onclick="openSheet('cover')">${svg('pencil')} Change cover photo</button>
+    <button class="mrow" onclick="deletePlaylist()" style="color:var(--red)">${svg('x')} Delete playlist</button>
+    <button class="mrow" onclick="openSheet('saved')">${svg('plusCircle')} Add to other playlist</button>`;
+  }
+  if(kind==='private'){
+    return `<div class="grab"></div>
+    <div class="psheet">
+      <div style="text-align:center;font-size:20px;font-weight:800;margin-bottom:18px">How private sessions work</div>
+      <ul>
+        <li>${svg('devices')}<span>Your listening activity is hidden on devices you're signed into and on connected apps.</span></li>
+        <li>${svg('clock')}<span>What you play won't show in Recents or on your profile.</span></li>
+        <li>${svg('sort')}<span>What you play won't change recommendations or listening stats.</span></li>
+        <li>${svg('timer')}<span>Private sessions end after 6 hours. You can start another one right after.</span></li>
+      </ul>
+      <div class="cbox"><i></i> Don't show this again</div>
+      <button class="green-btn" style="width:100%" onclick="togglePriv();closeAll()">Got it</button>
+    </div>`;
+  }
+  return '';
+}
+function nowHTML(){
+  const tr=currentTrack();
+  const bigArt=`<div class="np-art ${tr.img?'ph':''}" style="${tr.img?`background-image:url('${IMG[tr.img]}')`:`background:${tr.g}`}">${tr.img?'':tr.art}</div>`;
+  const controls=`
+    <div class="ctrl">
+      <button class="side ${state.shuffle?'':'muted'}" style="${state.shuffle?'color:var(--green)':''}" onclick="toggleShuffle()" aria-label="Shuffle">${svg('shuffle')}</button>
+      <button class="side" aria-label="Previous" onclick="prevTrack()">${svg('prev','fill')}</button>
+      <button class="big" aria-label="${state.playing?'Pause':'Play'}" onclick="togglePlay()">${svg(state.playing?'pause':'play','fill')}</button>
+      <button class="side" aria-label="Next" onclick="nextTrack()">${svg('next','fill')}</button>
+      <button class="side" aria-label="Sleep timer" onclick="openSheet('timer')" style="${state.sleep?'color:var(--green)':''}">${svg('timer')}</button>
+    </div>`;
+  const bottom=`<div class="np-bottom"><button class="ib plain" aria-label="Device" onclick="openSheet('device')">${svg('device')}</button><span class="sp"></span><div style="display:flex;gap:4px;align-items:center"><button class="ib plain" aria-label="Share" onclick="openSheet('share')">${svg('share')}</button><button class="ib plain" aria-label="Queue" onclick="openSheet('queue')">${svg('queue')}</button></div></div>`;
+  const header=`<div class="np-top"><button class="ib plain" aria-label="Close" onclick="closeNow()">${svg('down')}</button><div class="center"><div class="label">Playing from</div><div class="t" style="font-weight:700">${tr.from}</div></div><button class="ib plain" aria-label="Save to Liked Songs" onclick="toggleSaved()" style="color:${state.saved?'var(--green)':'var(--text)'}">${svg(state.saved?'heartFill':'heart')}</button><button class="ib plain" aria-label="More" onclick="openSheet('track')">${svg('dots')}</button></div>`;
+  if(state.lyricsFull){
+    const lines=lyrics.map((l,i)=> l==='…' ? `<div class="lf-line instr">♪ ♪ ♪</div>` : `<div class="lf-line ${i===state.activeLyric?'on':(i<state.activeLyric?'past':'')}" onclick="setLyric(${i})">${l}</div>`).join('');
+    return `<div class="lyrics-full" style="margin:-44px -20px 0">
+      ${header}
+      <div style="font-size:14px;color:#f3c7bb;margin-bottom:10px;font-weight:700">${tr.t} • ${tr.a}</div>
+      ${lines}
+      <div class="lf-bottom" style="margin-top:18px;display:flex;flex-direction:column;gap:14px">
+        <button class="pill" style="align-self:flex-start;display:flex;gap:6px;align-items:center">${svg('share')} Share</button>
+        <div class="np-prog"><div class="track"><div class="fill" style="width:30%"></div></div><div class="times"><span>1:19</span><span>4:35</span></div></div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:24px">
+          <button class="ib plain" aria-label="Shuffle" style="color:${state.shuffle?'var(--green)':'var(--sub)'}" onclick="toggleShuffle()">${svg('shuffle')}</button>
+          <button class="ib plain" aria-label="Previous" onclick="prevTrack()">${svg('prev','fill')}</button>
+          <button class="big" style="width:64px;height:64px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center" onclick="togglePlay()">${svg(state.playing?'pause':'play','fill')}</button>
+          <button class="ib plain" aria-label="Next" onclick="nextTrack()">${svg('next','fill')}</button>
+          <button class="ib plain" aria-label="Repeat" style="color:${state.repeat?'var(--green)':'var(--sub)'}" onclick="toggleRepeat()">${svg('repeat')}</button>
+        </div>
+      </div>
+    </div>`;
+  }
+  return `${header}${bigArt}
+    ${state.lyricsOn?`<div class="act-lyric">${lyrics[state.activeLyric]||''}</div>`:''}
+    <div class="np-title"><div><div class="big">${tr.t}</div><div class="sub" style="font-size:16px;margin-top:4px">${tr.a}</div></div>
+    <button class="ib plain" aria-label="Download" onclick="toggleDownload()">${state.downloadState==='downloading'?`<span class="dl-spin"></span>`:svg(state.downloadState==='done'?'checkThin':'download')}</button></div>
+    <div class="np-prog"><div class="track"><div class="fill" style="width:5%"></div></div><div class="times"><span>0:11</span><span>4:35</span></div></div>
+    ${controls}${bottom}
+    <div class="lyr-card" onclick="toggleLyricsFull()">
+      <div class="hd">Lyrics preview</div>
+      <p>${lyrics[0]}</p><p style="opacity:.6">${lyrics[1]}</p>
+      <button class="pill" onclick="event.stopPropagation();toggleLyricsFull()">Show lyrics</button>
+    </div>`;
+}
+
+/* Behaviour added from the second recording */
+function homeChipButtons(){
+  return homeChipNames.map((c,i)=>`<button class="chip ${state.homeChip===i?'on':''}" onclick="setHomeChip(${i})">${c}</button>`).join('');
+}
+function homeTop(){
+  return `<div class="top" style="margin-bottom:4px">
+    <button class="avatar" aria-label="Profile" onclick="openDrawer()">${(state.name||'C').trim().charAt(0).toUpperCase()}</button>
+    <div class="chips" style="flex:1;padding:0 0 0 8px">${homeChipButtons()}</div>
+  </div>`;
+}
+function setHomeChip(i){ state.homeChip=i; render(); }
+/* Home state engine: the top of Home depends on what the user actually listens to */
+function pickedArtists(){
+  const ids=(state.picked&&state.picked.length)?state.picked:DEFAULT_PICKS;
+  return ids.map(id=>OPM.find(a=>a.id===id)).filter(Boolean);
+}
+/* Activity engine: plays and likes move an artist's score, and Home reads those scores */
+const PERSONAL_AT=10;
+const ACT_W={play:1,like:3};
+const HOME_LABEL={cold:"Cold start · charts and what's popular",seeded:"Seeded · your picks plus charts",personalized:"Personalized · built from what you play"};
+const artistOfTrack=(id)=>{ const t=tracks[id]; if(!t) return null; const hit=OPM.find(a=>a.n.toLowerCase()===t.a.toLowerCase()); return hit?hit.id:null; };
+function logAct(kind,artistId){
+  if(!artistId||!ACT_W[kind]) return;
+  const A=state.activity;
+  A.scores[artistId]=(A.scores[artistId]||0)+ACT_W[kind];
+  if(kind==='play'){ A.recent.push(artistId); if(A.recent.length>20) A.recent.shift(); }
+  A.events++;
+}
+function homeMode(){
+  if(state.homeMode!=='auto') return state.homeMode;
+  if(state.activity.events>=PERSONAL_AT) return 'personalized';
+  if(state.userPicked||state.activity.events>0) return 'seeded';
+  return 'cold';
+}
+function setHomeMode(m){ state.homeMode=m; render(); }
+function simListening(){
+  ['zild','zild','spades','benben','zild','spades','zack','zild','spades','zild','lola','zack'].forEach(id=>logAct('play',id));
+  state.homeMode='auto'; toast('Simulated a week of listening.'); render();
+}
+function resetActivity(){ state.activity={scores:{},recent:[],events:0}; state.homeMode='auto'; toast('Listening activity reset.'); render(); }
+function rankedArtists(){
+  const S=state.activity.scores;
+  return Object.keys(S).filter(id=>S[id]>0).sort((a,b)=>S[b]-S[a]).map(id=>OPM.find(a=>a.id===id)).filter(Boolean);
+}
+function risingArtists(){
+  const r=state.activity.recent, last=r.slice(-10), prev=r.slice(-20,-10);
+  const c=(arr,id)=>arr.filter(x=>x===id).length;
+  return [...new Set(r)].map(id=>({id,d:c(last,id)-c(prev,id)})).filter(x=>x.d>0).sort((a,b)=>b.d-a.d).map(x=>OPM.find(a=>a.id===x.id)).filter(Boolean);
+}
+const notIn=(list,ids)=>list.filter(a=>!ids.includes(a.id));
+const artistCards=(list)=>list.map(a=>({t:a.n,s:'Artist',img:a.id,round:true,click:`openSub('artist','${a.id}')`}));
+const toGetStarted=()=>cardRow('To get you started',[
+  {t:'Rob Deniel Mix',noTitle:true,wrap:true,banner:'Rob Deniel Mix',bannerBg:'#f2ead9',s:'Earl Agustin, Sugarcane and IV OF SPADES',img:'robmix',click:"openSub('mix','Rob%20Deniel%20Mix')"},
+  {t:'shirebound Mix',noTitle:true,wrap:true,banner:'shirebound Mix',bannerBg:'#dcd0f0',s:'MATÉO, Jan Roberts and Tothapi',img:'shirebound',click:"openSub('mix','shirebound%20Mix')"},
+  {t:'Unique Salonga Mix',noTitle:true,wrap:true,banner:'Unique Salonga Mix',bannerBg:'#7ef0c0',s:'Calein, Sugarcane and IV OF SPADES',img:'unique',click:"openSub('mix','Unique%20Salonga%20Mix')"},
+  {t:'IV OF SPADES Mix',noTitle:true,wrap:true,banner:'IV OF SPADES Mix',bannerBg:'#c9a8ff',s:'Unique Salonga, Dilaw and shirebound',img:'spades',click:"openSub('mix','IV%20OF%20SPADES%20Mix')"}
+],false);
+const recommendedStations=()=>cardRow('Recommended Stations',[
+  {t:'Unique Salonga',noTitle:true,s:'IV OF SPADES, Calein, Sugarfree, NOBITA',g:'linear-gradient(135deg,#7ef0c0,#3fd6a0)',photo:'unique',onArt:'Unique Salonga',click:"openSub('radio','unique')"},
+  {t:'Rob Deniel',noTitle:true,s:'IV OF SPADES, Earl Agustin, Rob Deniel',g:'linear-gradient(135deg,#f7a8b8,#ef6f95)',photo:'rob',onArt:'Rob Deniel',click:"openSub('radio','rob')"},
+  {t:'OPM Says Chillax',noTitle:true,s:'Cup of Joe, IV OF SPADES, Mariah Deborah',g:'linear-gradient(135deg,#c9a8ff,#9b7bf0)',photo:'spades',onArt:'OPM Says Chillax',click:"openSub('browse','OPM Says Chillax')"},
+  {t:'OPM Favorites',noTitle:true,s:'Arthur Nery, December Avenue, ffi...',g:'linear-gradient(135deg,#ffd48a,#f0a03f)',photo:'benben',onArt:'OPM Favorites',click:"openSub('browse','OPM Favorites')"},
+  {t:'OPM Radio',noTitle:true,s:'Ben&Ben, Lola Amour, Cup of Joe',g:'linear-gradient(135deg,#8fd0ff,#4a9bf0)',photo:'coj',onArt:'OPM Radio',click:"openSub('radio','dionela')"}
+],false);
+const moreLikeSection=(a,items)=>`<div style="display:flex;align-items:center;gap:14px;margin:30px 0 14px">
+  <div class="rnd c ph" style="width:44px;height:44px;background-image:url('${IMG[a.id]}')"></div>
+  <div><div class="sub" style="font-size:13px;margin:0">More like</div><div style="font-size:22px;font-weight:800;line-height:1.1">${a.n}</div></div>
+</div>${cardRow('',items,false)}`;
+const recommendedForToday=()=>`${grp('Recommended for today')}
+  <div class="hscroll">${recommended.map(x=>`<div style="width:150px;flex-shrink:0">
+    <button onclick="openSub('album','${x.release}')" style="display:block;width:150px;text-align:left;color:var(--text);background:none;border:0">
+      <div class="${x.img?'ph':''}" style="display:grid;place-items:center;width:150px;height:150px;border-radius:8px;background:${x.img?`url('${IMG[x.img]}') center/cover`:(x.g||G.dark)};margin-bottom:2px">${x.img?'':`<span style="font-size:44px;font-weight:800;color:rgba(255,255,255,.3)">${x.t.charAt(0)}</span>`}</div>
+      <div class="rec-s">${x.kind||'Single'}</div><div class="rec-t">${x.t}</div><div class="rec-a">${x.s}</div>
+    </button></div>`).join('')}</div>`;
+function homeMusic(){
+  const mode=homeMode(), picks=pickedArtists(), ranked=rankedArtists();
+  const main=OPM.find(a=>a.id==='spades')||picks[0]||OPM[0];
+  const pickIds=picks.map(a=>a.id);
+  const startRows=[
+    {t:'Your Universe',s:'Rico Blanco',img:'youruniverse'},
+    {t:'Waltz of Four Left Feet',s:'shirebound',img:'waltz'},
+    {t:'Burnout',s:'Sugarfree',img:'burnout'},
+    {t:'Dulo Ng Hangganan',s:'IV OF SPADES',img:'mundo'},
+    {t:'Kathang Isip',s:'Ben&Ben',img:'benben'},
+    {t:'Raining in Manila',s:'Lola Amour',img:'lola'}
+  ];
+  const trendingNow=(mode==='personalized'&&ranked.length?ranked:notIn(OPM,pickIds)).slice(0,3);
+  const rowFor=(a,from)=>trow({t:a.pop[0][0],s:a.n,img:a.id},{
+    more:true,
+    playing:currentTrack().t===a.pop[0][0]&&currentTrack().a===a.n,
+    click:`playNamed('${a.pop[0][0]}','${a.n}',G.warm,'${a.id}','','${from}')`
+  });
+  return `
+    <div class="sub" style="margin:14px 0 2px">Jump into a session based on your tastes</div>
+    <h2 class="h2" style="margin:0 0 2px">Start listening</h2>
+    <div class="shelf">${startRows.map(x=>trow({t:x.t,s:x.s,img:x.img},{more:true,playing:currentTrack().t===x.t&&currentTrack().a===x.s,click:`playNamed('${x.t}','${x.s}',G.warm,'${x.img}','','Home')`})).join('')}</div>
+    <div class="sub" style="margin:20px 0 2px">Rising tracks we think you'll like</div>
+    <h2 class="h2" style="margin:0 0 2px">Trending songs for you</h2>
+    <div class="list">${trendingNow.map(a=>rowFor(a,'Trending songs for you')).join('')}</div>
+    ${toGetStarted()}
+    ${recommendedForToday()}
+    ${recommendedStations()}
+    ${moreLikeSection(main, artistCards(notIn(OPM,[main.id,...pickIds]).slice(0,5)))}
+  `;
+}
+/* Onboarding — 3 steps: name → pick 3+ artists → Great Picks (from the reference recording) */
+const who=()=>(state.name||'Clarisse').trim();
+function openOnboard(step){
+  state.onboard=true;
+  state.obStep=(step==null)?0:step;
+  state.obQ='';
+  render();
+}
+function closeOnboard(){ state.onboard=false; state.obStep=0; render(); }
+function obSetStep(n){ state.obStep=n; render(); const o=document.getElementById('onboard'); if(o) o.scrollTop=0; }
+function typeObName(v){ state.name=v; const h=document.getElementById('obhint'); if(h){ h.textContent=''; h.classList.remove('err'); } }
+function typeObQ(v){ state.obQ=v; const g=document.getElementById('obgrid'); if(g) g.innerHTML=obGrid(); }
+function togglePick(id){ state.obPicked[id]=!state.obPicked[id]; render(); }
+function selCount(){ return Object.keys(state.obPicked).filter(k=>state.obPicked[k]).length; }
+function obNext(){
+  if(!state.name.trim()){
+    const h=document.getElementById('obhint');
+    if(h){ h.textContent='Give yourself a name to continue.'; h.classList.add('err'); }
+    const i=document.getElementById('obname'); if(i) i.focus();
+    return;
+  }
+  state.name=who(); obSetStep(1);
+}
+function obGrid(){
+  const q=(state.obQ||'').trim().toLowerCase();
+  const list=OPM.filter(a=>!q||a.n.toLowerCase().includes(q));
+  if(!list.length) return `<div class="sub" style="grid-column:1/-1;padding:30px 0;text-align:center">No artists match "${state.obQ}".</div>`;
+  return list.map(a=>`<button class="ob-a ${state.obPicked[a.id]?'sel':''}" onclick="togglePick('${a.id}')" aria-pressed="${!!state.obPicked[a.id]}"><span class="pic" style="background-image:url('${a.img}')"><span class="ck">${state.obPicked[a.id]?svg('tick'):''}</span></span><span class="nm">${a.n}</span></button>`).join('');
+}
+function confirmOnboard(){
+  if(selCount()<3) return;
+  state.picked=Object.keys(state.obPicked).filter(k=>state.obPicked[k]);
+  obSetStep(2);
+}
+function startListening(){
+  state.userPicked=true;
+  state.picked=Object.keys(state.obPicked).filter(k=>state.obPicked[k]);
+  if(!state.picked.length) state.picked=DEFAULT_PICKS.slice();
+  state.onboard=false; state.obStep=0; state.tab='home'; state.sub=null; state.subId=null; state.subStack=[];
+  state.track='panata'; state.playing=true;
+  toast('Great picks — your first session is ready.');
+  render();
+  const sc=document.getElementById('screen'); if(sc) sc.scrollTop=0;
+}
+function setNewUser(v){
+  if(v){ state.picked=[]; state.obPicked={}; state.name=''; state.userPicked=false; state.activity={scores:{},recent:[],events:0}; openOnboard(0); return; }
+  state.userPicked=true; state.onboard=false; state.obStep=0;
+  if(!state.picked.length) state.picked=DEFAULT_PICKS.slice();
+  render();
+}
+function onboardHTML(){
+  if(state.obStep===0) return notifHTML();
+  if(state.obStep===2) return obPicksHTML();
+  return obArtistsHTML();
+}
+function notifHTML(){
+  return `
+  <div class="ob-step">
+    <div class="np-top"><span style="width:22px"></span><div class="center"></div><span style="width:22px"></span></div>
+    <h1 class="ob-title" style="margin-top:28px">What should we call you?</h1>
+    <p class="sub" style="line-height:1.5">Stored on this device only.</p>
+    <input class="ob-input" id="obname" placeholder="Your name" maxlength="24" autocomplete="off" value="${(state.name||'').replace(/"/g,'&quot;')}" oninput="typeObName(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();obNext()}">
+    <div class="ob-hint" id="obhint"></div>
+    <div style="margin-top:26px"><button class="green-btn" style="width:100%" onclick="obNext()">Continue</button></div>
+  </div>`;
+}
+function obArtistsHTML(){
+  const n=selCount();
+  return `
+  <div class="ob-step">
+    <div class="np-top"><button class="ib plain" aria-label="Back" onclick="obSetStep(0)">${svg('back')}</button><div class="center"></div><span style="width:22px"></span></div>
+    <h1 class="ob-title" style="font-size:30px">Choose 3 or more artists you like.</h1>
+    <div class="ob-search">${svg('search')}<input id="obq" value="${(state.obQ||'').replace(/"/g,'&quot;')}" placeholder="Search" autocomplete="off" oninput="typeObQ(this.value)"></div>
+    <div class="ob-grid" id="obgrid">${obGrid()}</div>
+    <div class="ob-foot">
+      <span class="cnt">${n<3?'':`${n} selected`}</span>
+      <span style="display:flex;gap:10px;${n>=3?'':'opacity:.4;pointer-events:none'}">
+        <button class="green-btn" onclick="confirmOnboard()">Done</button>
+      </span>
+    </div>
+  </div>`;
+}
+function obPicksHTML(){
+  const tops=pickedArtists().slice(0,3);
+  while(tops.length<3) tops.push(OPM[tops.length]);
+  return `
+  <div class="gp-wrap">
+    <div class="gp-circles">
+      <span class="gp-c gp-c1" style="background-image:url('${tops[0].img}')"></span>
+      <span class="gp-c gp-c2" style="background-image:url('${tops[1].img}')"></span>
+      <span class="gp-c gp-c3" style="background-image:url('${tops[2].img}')"></span>
+    </div>
+    <h1 class="gp-title">Great Picks!</h1>
+    <p class="gp-sub">We've made a playlist to get you started.</p>
+    <button class="gp-btn" onclick="startListening()">Start Listening</button>
+    <button class="gp-note" style="display:block;margin:12px auto 0;background:none;border:0;color:#fff;font-weight:700;font-size:15px" onclick="startListening()">Not Now</button>
+  </div>`;
+}
+function followingSection(){
+  return `${grp('Latest releases')}
+  ${trow({t:'Susundan',s:'IV OF SPADES • 1 week ago',img:'mundo',g:tracks.susundan.g},{click:"playTrack('susundan')",playing:state.track==='susundan'})}
+  <button class="trow" onclick="openSub('album','susundan')" style="min-height:64px"><div class="rnd ph" style="background-image:url('${IMG.spades}')"></div><div class="meta"><div class="t">Rollercoaster</div><div class="s">Single • Oct 7</div></div>${more()}</button>`;
+}
+function resultRow(x){
+  if(x.type==='Artist'){
+    const key='search-'+x.t, f=state.following[key];
+    const im=x.img?IMG[x.img]:null;
+    return `<div class="trow" style="min-height:60px"${x.aclick?` onclick="${x.aclick}"`:''}><div class="rnd c ${im?'ph':''}" style="${im?`background-image:url('${im}')`:`background:${x.g}`}">${im?'':x.t[0]}</div><div class="meta"><div class="t">${x.t}</div><div class="s">Artist</div></div><button class="pill ${f?'solid':''}" onclick="event.stopPropagation();toggleFollow('${key}')">${f?'Following':'Follow'}</button></div>`;
+  }
+  return trow(x,{click: x.click || (x.track?`playTrack('${x.track}')`:'')});
+}
+function playTrack(id){
+  state.track=id; state.customTrack=null; state.playing=true; logAct('play',artistOfTrack(id));
+  if(!state.picked||!state.picked.length) state.picked=DEFAULT_PICKS.slice();
+  toast('Heard that — Tugtugin tuned your Home to it.');
+  render();
+}
+function playNamed(t,a,g,img,txt,from){
+  state.customTrack={t,a,g:g||G.dark,img:img||null,txt:txt||'',art:(t||'?').charAt(0).toUpperCase(),mini:g||'#333',tint:trackTint({t,a,g,img}),from:from||'Your Library'};
+  state.playing=true;
+  const hit=OPM.find(x=>x.n.toLowerCase()===String(a||'').toLowerCase());
+  if(hit) logAct('play',hit.id);
+  toast('Playing '+t+'.');
+  render();
+}
+function playArtist(id){
+  const o=OPM.find(x=>x.id===id); if(!o) return;
+  playNamed(o.pop[0][0],o.n,G.warm,o.id,'','Artist • '+o.n);
+}
+function playArtistTrack(id,i){
+  const o=OPM.find(x=>x.id===id); if(!o) return;
+  const p=o.pop[i]||o.pop[0];
+  playNamed(p[0],o.n,G.warm,o.id,'','Artist • '+o.n);
+}
+function playSpades(i){
+  const p=spadesPopular[i]||spadesPopular[0];
+  playNamed(p[0],'IV OF SPADES',G.dark,p[2],'','Artist • IV OF SPADES');
+}
+function togglePreSave(){ state.preSaved=!state.preSaved; toast(state.preSaved?'Pre-saved TROPICAL DREAM.':'Pre-save removed.'); render(); }
+function setSleep(v){ state.sleep=v; state.sheet=null; toast(v?'Sleep timer set: '+v+'.':'Sleep timer off.'); render(); }
+function addSongsView(){
+  const q=(state.addQ||'').toLowerCase();
+  const list=addCandidates.filter(c=>c.t.toLowerCase().includes(q));
+  return `
+  <div class="subhead"><button class="ib plain" aria-label="Back" onclick="back()">${svg('back')}</button><span style="font-size:17px;font-weight:700">Add to Panata</span><span style="width:36px"></span></div>
+  <input class="field" id="addq" value="${state.addQ||''}" placeholder="What would you like to add?" oninput="typeAdd(this.value)" style="margin:6px 0 10px">
+  ${list.map(c=>{ const on=!!state.added[c.t]; return `<button class="trow" onclick="toggleAdd('${c.t}')"><div class="rnd ${c.img?'ph':''}" style="${c.img?`background-image:url('${IMG[c.img]}')`:`background:${c.g}`}"></div><div class="meta"><div class="t">${c.t}</div><div class="s">${c.s}</div></div><span class="act">${on?svg('check'):svg('plusCircle')}</span></button>`; }).join('')}`;
+}
+function typeAdd(v){ state.addQ=v; render(); const i=document.getElementById('addq'); if(i){ i.focus(); i.setSelectionRange(v.length,v.length); } }
+function toggleAdd(t){ state.added[t]=!state.added[t]; toast(state.added[t]?'Added to Panata.':'Removed from Panata.'); render(); }
+function newSheet(kind){
+  const tr=currentTrack();
+  if(kind==='setting') return settingSheet();
+  if(kind==='device') return deviceSheet();
+  if(kind==='plsort') return plSortSheet();
+  if(kind==='libsort') return libSortSheet();
+  if(kind==='artist') return artistSheet();
+  if(kind==='release') return releaseSheet();
+  if(kind==='mix') return mixSheet();
+  if(kind==='liked') return likedSheet();
+  if(kind==='firstlike'){
+    return `<div class="grab"></div>
+    <div style="text-align:center;padding:8px 0 4px;color:var(--green)">${svg('check')}</div>
+    <div style="font-size:18px;font-weight:700;text-align:center;margin-top:6px">Nice, you saved your first song!</div>
+    <div class="sub" style="text-align:center;margin:6px 0 14px;line-height:1.45">Saved songs get added to your Liked Songs, but you can add them to playlists you create too.</div>
+    <button class="mrow" onclick="closeAll();openSub('liked')"><span style="display:flex;gap:12px;align-items:center">${svg('heart','fill')} Liked Songs</span><span class="pre">${svg('check')}</span></button>
+    <button class="mrow" onclick="openDialog()">${svg('plus')} New playlist</button>`;
+  }
+  if(kind==='timer'){
+    return `<div class="grab"></div><div style="font-size:18px;font-weight:700;text-align:center;margin-bottom:10px">Sleep timer</div>
+    ${sleepOptions.map(o=>`<button class="mrow" onclick="setSleep('${o}')">${o}<span class="pre">${state.sleep===o?svg('check'):''}</span></button>`).join('')}
+    ${state.sleep?`<button class="mrow" onclick="setSleep(null)" style="color:var(--red)">Turn off sleep timer</button>`:''}`;
+  }
+  if(kind==='queue'){
+    const qim=tr.img?IMG[tr.img]:null;
+    return `<div class="grab"></div><div style="font-size:18px;font-weight:700;margin-bottom:10px">Queue</div>
+    <div class="label" style="margin:0 0 4px">Now playing</div>
+    <div class="trow" style="min-height:58px;padding:6px 8px;background:var(--card2);border-radius:8px">
+      <div class="rnd ${qim?'ph':''}" style="${qim?`background-image:url('${qim}')`:`background:${tr.g||G.dark}`}">${qim?'':(tr.art||tr.t.charAt(0))}</div>
+      <div class="meta"><div class="t grn">${tr.t}</div><div class="s"><span class="eq"><i></i><i></i><i></i></span>${tr.a}</div></div>
+      <span class="act">${svg('check')}</span>
+    </div>
+    <div class="label" style="margin:14px 0 4px">Next in queue</div>
+    <div id="qlist">${queueRows()}</div>
+    ${state.queue.length?`<button class="mrow" style="color:var(--red);justify-content:center" onclick="state.queue=[];render()">Clear queue</button>`:''}`;
+  }
+  if(kind==='share'){
+    return `<div class="grab"></div><div style="font-size:18px;font-weight:700;margin-bottom:14px">Share</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;text-align:center;font-size:12px">
+      ${['Copy link','Messages','Instagram','Stories','WhatsApp','TikTok','Threads','Messenger'].map(n=>`<button onclick="shareTo('${n}')" style="display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--text)"><span style="width:52px;height:52px;border-radius:50%;background:var(--chip);display:grid;place-items:center">${svg('share')}</span>${n}</button>`).join('')}
+    </div>`;
+  }
+  if(kind==='album'){
+    const inLib=state.saved;
+    return `<div class="grab"></div><div class="trow" style="padding:0 0 14px;border-bottom:1px solid #3a3a3a;margin-bottom:6px"><div class="rnd ph" style="background-image:url('${IMG.mundo}')"></div><div class="meta"><div class="t">Susundan</div><div class="s">IV OF SPADES</div></div></div>
+    <button class="mrow" onclick="closeAll()">${svg('share')} Share</button>
+    <button class="mrow" onclick="openSheet('saved')">${svg('plusCircle')} Add to playlist</button>
+    <button class="mrow" onclick="toggleLibrary()">${svg(inLib?'check':'plusCircle')} ${inLib?'Remove from':'Add to'} Your Library</button>
+    <button class="mrow" onclick="closeAll()">${svg('download')} Download <span class="pre">Free</span></button>
+    <button class="mrow" onclick="closeAll()">${svg('queue')} Add to Queue</button>
+    <button class="mrow" onclick="closeAll()">${svg('timer')} Go to album radio</button>
+    <button class="mrow" onclick="closeAll();openSub('artist','spades')">${svg('user')} Go to artist</button>
+    <button class="mrow" onclick="closeAll()">${svg('share')} Show Tugtugin code</button>`;
+  }
+  if(kind==='saved'){
+    return `<div class="grab"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><span style="font-size:18px;font-weight:700">Saved in</span><button class="link-g" onclick="openDialog()">New playlist</button></div>
+    <button class="trow" onclick="toggleList('Liked Songs')" style="min-height:56px"><div class="rnd c" style="background:${G.liked}">♥</div><div class="meta"><div class="t">Liked Songs</div></div><span class="act">${state.inList['Liked Songs']?svg('check'):svg('plusCircle')}</span></button>
+    <div style="display:flex;gap:8px;align-items:center;margin:4px 0 10px"><input class="field" placeholder="Find playlist" style="margin:0;padding:8px 0;font-size:14px"><button class="chip sm">Sort</button></div>
+    ${savedLists.filter(l=>!l.ic).map(l=>`<button class="trow" onclick="toggleList('${l.n}')" style="min-height:56px"><div class="rnd" style="background:${l.g}"></div><div class="meta"><div class="t">${l.n}</div><div class="s">${l.s}</div></div><span class="act">${state.inList[l.n]?svg('check'):svg('plusCircle')}</span></button>`).join('')}`;
+  }
+  if(kind==='create'){
+    return `<div class="grab"></div><button class="mrow" style="height:auto;padding:10px 0" onclick="openDialog()"><span style="width:40px;height:40px;border-radius:10px;background:var(--chip);display:grid;place-items:center">${svg('plus')}</span><span style="display:flex;flex-direction:column"><span style="font-weight:700">Playlist</span><span class="sub" style="font-size:13px">Create a playlist with songs</span></span></button>`;
+  }
+  if(kind==='cover'){
+    return `<div class="grab"></div><div style="font-size:18px;font-weight:700;margin-bottom:12px">Change playlist cover</div>
+    <button class="mrow" onclick="cyclePlCover()">${svg('grid')} Choose from gallery</button>
+    <button class="mrow" onclick="resetPlCover()">${svg('minus')} Reset to default</button>`;
+  }
+  if(kind==='credits'){
+    return `<div class="grab"></div><div style="font-size:18px;font-weight:700;margin-bottom:12px">Credits</div>
+    ${[['Main Artist','Artist name'],['Composition & Lyrics','Credit name 1, Credit name 2'],['Production & Engineering','Credit name 3, Credit name 4'],['Performers','Artist name'],['Sources','Label name']].map(c=>`<div style="margin-bottom:16px"><div style="color:var(--text);font-weight:700;font-size:15px">${c[0]}</div><div class="sub" style="margin-top:4px">${c[1]}</div></div>`).join('')}`;
+  }
+  return null;
+}
+function sheetHTML(kind){ const h=newSheet(kind); return h!==null?h:sheetHTMLOld(kind); }
+
+/* Behaviour from the full recording pass */
+function cardRow(title, items, showAll=true){
+  const artOf=(c)=>{
+    if(c.chart){
+      return `<div class="chartcard" style="background:${c.g}"><span class="ccg"></span><span class="cc1">${c.chart[0]}</span><span class="cc2">${c.chart[1]}</span><span class="cc3">${svg('globe')} ${c.chart[2]}</span></div>`;
+    }
+    if(c.photo){
+      return `<div class="radio-art" style="background:${c.g||G.teal}">
+        <span class="ra-solo ph" style="background-image:url('${IMG[c.photo]}')"></span>
+        <span class="ra-tag">RADIO</span>
+        <span class="ra-n">${c.onArt||c.t}</span>
+      </div>`;
+    }
+    const st=c.img?`background-image:url('${IMG[c.img]}');background-color:#2a2a2a`:`background:${c.g||'#2a2a2a'}`;
+    const banner=c.banner?`<span class="mix-banner" style="background:${c.bannerBg||'#f2ead9'}">${c.banner}</span>`:'';
+    const letter=!c.img&&!c.radio?`<span style="font-size:44px;font-weight:800;color:rgba(255,255,255,.3)">${(c.t||'?').charAt(0)}</span>`:'';
+    const onArt=c.onArt?`<span style="position:absolute;left:10px;right:10px;bottom:8px;font-size:15px;font-weight:800;color:#0b0b0b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:1">${c.onArt}</span>`:'';
+    return `<div class="${c.img?'ph':''}" style="position:relative;display:grid;place-items:center;width:150px;height:150px;border-radius:${c.round?'50%':'8px'};${st};margin-bottom:10px">${letter}${banner}${onArt}${c.radio?'<span style="position:absolute;top:6px;right:6px;font-size:9px;font-weight:800;background:var(--green);color:#000;border-radius:3px;padding:1px 4px">RADIO</span>':''}</div>`;
+  };
+  const dest=/chart|Top Songs|Top 50|Top hits/i.test(title)?'chart':'browse';
+  const action=showAll?`<button class="link-g" onclick="openSub('${dest}','${title.replace(/'/g,"\\'")}')">Show all</button>`:'';
+  return `${title?grp(title,action):''}
+  <div class="hscroll">${items.map(c=>`<div style="width:150px;flex-shrink:0">
+      <button onclick="${c.click||''}" style="display:block;width:150px;text-align:left;color:var(--text);background:none;border:0">
+        ${artOf(c)}
+        ${c.noTitle?'':`<div class="card-t">${c.t}</div>`}<div class="card-s ${c.wrap?'wrap':''}">${c.s||''}</div>
+      </button>
+      <div style="min-height:32px">${c.preview?previewPill(c.preview,c.single?'Preview single':'Preview playlist'):''}</div>
+    </div>`).join('')}</div>`;
+}
+function previewPill(id,label){
+  const on=state.previewId===id;
+  return `<button class="pill" onclick="togglePreview('${id}')" style="height:26px;font-size:12px;margin-top:6px;${on?'color:var(--green);border-color:var(--green)':'color:var(--dim)'}">${on?'Playing preview':label}</button>`;
+}
+function togglePreview(id){ state.previewId=state.previewId===id?null:id; render(); }
+function browseGrid(){
+  return `
+  <div class="genres" style="grid-template-columns:1fr 1fr;gap:8px">
+    ${featureCats.map(c=>`<button class="genre" style="background:${c[1]};height:76px" onclick="openSub('browse','${c[0]}')">${c[0]}</button>`).join('')}
+  </div>
+  ${grp('Discover something new')}
+  <div class="hscroll">${[['#lovesick',G.warm],['#delulu',G.dark],['#eventful',G.violet]].map(c=>`<button onclick="openSub('browse','${c[0]}')" style="width:150px;flex-shrink:0;text-align:left;background:none;border:0;color:var(--text)"><div style="width:150px;height:150px;border-radius:8px;background:${c[1]}"></div><div class="t" style="font-size:14px;margin-top:8px">${c[0]}</div></button>`).join('')}</div>
+  ${grp('Browse all')}
+  <div class="genres">${genreTiles.map(g=>`<button class="genre" style="background:${g[1]};height:72px;font-size:15px" onclick="openSub('browse','${g[0]}')">${g[0]}</button>`).join('')}</div>`;
+}
+function recentsBlock(){
+  const list=recents.filter(r=>!state.hiddenRecents[r.t]);
+  if(state.recentsCleared||!list.length){
+    return `<div class="grp"><h2 class="h2" style="margin:0">Recents</h2></div><div class="sub" style="padding:20px 0;text-align:center">No recent searches.</div>`;
+  }
+  return `
+    <div class="grp"><h2 class="h2" style="margin:0">Recents</h2><button class="link-g" onclick="clearRecents()">Clear</button></div>
+    ${list.map(r=>`<div class="trow"><div class="rnd" style="background:${r.g}">${r.t[0]}</div><div class="meta"><div class="t">${r.t}</div><div class="s">${r.s}</div></div><div class="act">${r.st==='check'?svg('check'):''}<button class="ib plain" aria-label="Remove ${r.t}" onclick="hideRecent('${r.t.replace(/'/g,"\\'")}')">${svg('x')}</button></div></div>`).join('')}`;
+}
+function focusSearch(){ if(state.searchFocus) return; state.searchFocus=true; refreshSearch(); }
+function suggestFor(q){ const t=q.trim(); return [t, t+' all songs', t+' songs', t+' playlist', t+' instrumental'].filter((x,i,a)=>x&&a.indexOf(x)===i); }
+function refreshSearch(){
+  const body=document.getElementById('sbody'); if(body) body.innerHTML=searchBody();
+  const clr=document.getElementById('sclear'); if(clr) clr.style.visibility=state.q?'visible':'hidden';
+}
+function spadesHeader(){
+  const f=state.following['search-IV OF SPADES'];
+  return `<div class="trow" style="min-height:60px" onclick="openSub('artist','spades')"><div class="rnd c ph" style="background-image:url('${IMG.spades}')"></div><div class="meta"><div class="t">IV OF SPADES <span class="green">✓</span></div><div class="s">Artist</div></div><button class="pill ${f?'solid':''}" onclick="event.stopPropagation();toggleFollow('search-IV OF SPADES')">${f?'Following':'Follow'}</button></div>
+  ${grp('Featuring IV OF SPADES')}
+  <div class="hscroll">${[['Workspace',G.grey,'mahal'],['IV OF SPADES Radio',G.green,'mahal'],['Viral Hits Philippines',G.liked,'dionela']].map(c=>`<button onclick="openSub('radio','${c[2]}')" style="width:130px;flex-shrink:0;text-align:left;color:var(--text);background:none;border:0"><div style="width:130px;height:130px;border-radius:8px;background:${c[1]}"></div><div class="t" style="font-size:13px;margin-top:6px">${c[0]}</div></button>`).join('')}</div>`;
+}
+function toggleLibrary(){ state.saved=!state.saved; toast(state.saved?'Added to Your Library.':'Removed from Your Library.'); render(); }
+function recentsView(){
+  const sec=(title,rows)=>`<div style="margin:18px 0 4px;font-weight:700;font-size:15px">${title}</div>${rows.map(r=>`<div class="trow" style="min-height:58px"><div class="rnd" style="background:${r[2]}">${r[3]}</div><div class="meta"><div class="t">${r[0]}</div><div class="s">${r[1]}</div></div>${svg('chevR')}</div>`).join('')}`;
+  return `
+  <div class="subhead"><button class="ib plain" aria-label="Back" onclick="back()">${svg('back')}</button><span style="font-size:17px;font-weight:700">Recents</span><span style="width:36px"></span></div>
+  <div class="chips"><button class="chip sm on">Music</button></div>
+  ${sec('Today',[['Susundan','Single • IV OF SPADES',tracks.susundan.g,'S'],['Panata','2 songs added • Playlist • '+who(),G.warm,'P'],['Liked Songs','3 songs added • Playlist',G.liked,'♥'],['Mahal Magmahal Radio','1 song played • Playlist • Tugtugin',G.gold,'M']])}
+  ${sec('Yesterday',[['1 song played','',G.blue,'♪'],['Huminga','Zild',G.teal,'H']])}
+  ${sec('Thu, Nov 12, 2026',[['What a good life','7 songs played • Playlist • '+who(),G.teal,'W'],['Mahal Magmahal','1 song added • Playlist • '+who(),G.dark,'M']])}`;
+}
+function likedView(){
+  return `
+  <div class="hero" style="background:linear-gradient(180deg,#2b2a5a,#121212 95%)">
+    <div class="top" style="position:relative;z-index:2"><button class="ib dark" aria-label="Back" onclick="back()">${svg('back')}</button><span></span><button class="ib dark" aria-label="More" onclick="openSheet('liked')">${svg('more')}</button></div>
+    <div style="font-size:36px;font-weight:900;margin-top:24px">Liked Songs</div>
+    <div class="sub" style="margin-top:6px">887 songs</div>
+  </div>
+  <div class="row-btns" style="margin-top:8px"><button class="ib plain" aria-label="Download" onclick="toast('Downloading Liked Songs.')">${svg('download')}</button><span class="sp"></span><button class="ib plain" aria-label="Shuffle" style="color:var(--green)" onclick="state.shuffle=true;playTrack('panata')">${svg('shuffle')}</button><button class="play-g" onclick="playTrack('panata')">${svg('play','fill')}</button></div>
+  <button class="trow" onclick="openSub('addliked')" style="min-height:56px"><div class="rnd c" style="background:#2a2a2a">${svg('plus')}</div><div class="meta"><div class="t">Add to this playlist</div></div></button>
+  ${addCandidates.slice(0,5).map(c=>trow(c,{click:"playTrack('panata')"})).join('')}`;
+}
+function setAddTab(t){ state.addTab=t; render(); }
+function addLikedView(){
+  const q=(state.addQ||'').toLowerCase();
+  const list=addCandidates.filter(c=>c.t.toLowerCase().includes(q));
+  return `
+  <div class="subhead"><button class="ib plain" aria-label="Back" onclick="back()">${svg('back')}</button><span style="font-size:17px;font-weight:700">Add to Liked Songs</span><span style="width:36px"></span></div>
+  <div class="chips"><button class="chip sm ${state.addTab==='most'?'on':'out'}" onclick="setAddTab('most')">Most played</button><button class="chip sm ${state.addTab==='songs'?'on':'out'}" onclick="setAddTab('songs')">Songs</button></div>
+  <input class="field" id="addq" value="${state.addQ||''}" placeholder="What would you like to add?" oninput="typeAdd(this.value)" style="margin:6px 0 10px">
+  ${list.map(c=>{ const on=!!state.added[c.t]; return `<button class="trow" onclick="toggleAdd('${c.t}')"><div class="rnd ${c.img?'ph':''}" style="${c.img?`background-image:url('${IMG[c.img]}')`:`background:${c.g}`}"></div><div class="meta"><div class="t">${c.t}</div><div class="s">${c.s}</div></div><span class="act">${on?svg('check'):svg('plusCircle')}</span></button>`; }).join('')}`;
+}
+function setLibSub(k){ state.libSub=k; render(); }
+function libSearchView(){
+  const q=(state.libQ||'').toLowerCase();
+  const rows=libRows.filter(r=>!q||r.t.toLowerCase().includes(q));
+  return `
+  <div class="subhead"><button class="ib plain" aria-label="Back" onclick="back()">${svg('back')}</button><input id="libq" class="field" value="${(state.libQ||'').replace(/"/g,'&quot;')}" placeholder="Search your library" style="margin:0" oninput="typeLibQ(this.value)"></div>
+  ${rows.length?`<div class="list" style="margin-top:10px">${rows.map(r=>trow({t:r.t,s:r.s.replace('kaaru',who()),g:r.g,txt:r.txt,img:r.img,round:r.round},{click:r.click})).join('')}</div>`:`<div class="empty"><div class="empty-ic">${svg('search')}</div><h3>Find your favorites</h3><p class="muted">Search everything you've saved, followed, or created.</p></div>`}`;
+}
+function typeLibQ(v){ state.libQ=v; render(); const i=document.getElementById('libq'); if(i){ i.focus(); i.setSelectionRange(v.length,v.length); } }
+function artistsView(){
+  const q=(state.artistQ||'').toLowerCase();
+  const list=OPM.filter(a=>!q||a.n.toLowerCase().includes(q));
+  return `
+  <div class="subhead"><button class="ib plain" aria-label="Back" onclick="back()">${svg('back')}</button><span style="font-size:17px;font-weight:700">Choose more artists</span><span style="width:36px"></span></div>
+  <input id="artistq" class="field" value="${(state.artistQ||'').replace(/"/g,'&quot;')}" placeholder="Search artists" oninput="typeArtistQ(this.value)" style="margin:8px 0 2px">
+  ${list.length?`<div class="ob-grid">${list.map(a=>`<button class="ob-a ${state.libArtists[a.id]?'sel':''}" onclick="toggleLibArtist('${a.id}')"><span class="pic" style="background-image:url('${a.img}')"><span class="ck">${state.libArtists[a.id]?svg('tick'):''}</span></span><span class="nm">${a.n}</span></button>`).join('')}</div>`:`<div class="sub" style="padding:24px 0;text-align:center">No artists match "${state.artistQ}".</div>`}
+  <div style="text-align:center;padding:10px 0 24px"><button class="green-btn" onclick="doneArtists()">Done</button></div>`;
+}
+function typeArtistQ(v){ state.artistQ=v; render(); const i=document.getElementById('artistq'); if(i){ i.focus(); i.setSelectionRange(v.length,v.length); } }
+function toggleLibArtist(id){ state.libArtists[id]=!state.libArtists[id]; render(); }
+function doneArtists(){ const n=Object.keys(state.libArtists).filter(k=>state.libArtists[k]).length; state.sub=null; state.subId=null; state.subStack=[]; state.tab='library'; state.libChip=2; toast(n?`Added ${n} ${n===1?'artist':'artists'} to your library.`:'No artists selected.'); render(); }
+function mixView(id){
+  const title=decodeURIComponent(id||'Rob Deniel Mix');
+  const name=title.replace(/ Mix$/,'');
+  const o=OPM.find(a=>a.n===name);
+  const img=o?o.img:IMG.spades;
+  const list=[['Nandito Ako','Rob Deniel','another'],['Mundo','IV OF SPADES','mundo'],['Janice','Dilaw','dilaw'],['Panaginip','nicole','zild'],['Mahal Magmahal','Eroembook','another']];
+  return `
+  <div class="artist-hero ph" style="background-image:url('${img}')"><div class="fade" style="background:linear-gradient(rgba(0,0,0,.15),rgba(0,0,0,.4) 45%,var(--bg) 98%)"></div>
+    <button class="ib dark" aria-label="Back" onclick="back()">${svg('back')}</button>
+    <button class="ib dark more" aria-label="More" onclick="openSheet('mix')">${svg('more')}</button>
+    <h1 style="font-size:34px">${title}</h1>
+    <div class="meta">Made for you • Tugtugin</div>
+  </div>
+  <div class="row-btns" style="margin-top:12px">
+    <button class="ib plain" aria-label="Save to library" onclick="toast('${title} saved to Your Library.')">${svg('plusCircle')}</button>
+    <button class="ib plain" aria-label="Download" onclick="toast('Downloading ${title}.')">${svg('download')}</button>
+    <button class="ib plain" aria-label="Share" onclick="openSheet('share')">${svg('share')}</button>
+    <span class="sp"></span>
+    <button class="ib plain" aria-label="Shuffle" style="color:var(--green)" onclick="toggleShuffle()">${svg('shuffle')}</button>
+    <button class="play-g" aria-label="Play" onclick="playNamed('${list[0][0]}','${list[0][1]}',G.warm,'${list[0][2]}','','Made for you • Tugtugin')">${svg('play','fill')}</button>
+  </div>
+  ${list.map(t=>trow({t:t[0],s:t[1],img:t[2]},{click:`playNamed('${t[0]}','${t[1]}',G.warm,'${t[2]}','','Made for you • Tugtugin')`})).join('')}
+  ${cardRow('You might also like',[{t:'OPM Says Chillax',s:'Playlist • Tugtugin',g:G.teal,click:"openSub('browse','OPM Says Chillax')"},{t:'OPM Favorites',s:'Playlist • Tugtugin',g:G.gold,click:"openSub('browse','OPM Favorites')"},{t:'IV OF SPADES Mix',s:'Made for you • Tugtugin',img:'spades',click:"openSub('mix','IV%20OF%20SPADES%20Mix')"}])}`;
+}
+function mixSheet(){
+  return `<div class="grab"></div><button class="mrow" onclick="openSheet('share')">${svg('share')} Share</button><button class="mrow" onclick="openSheet('saved')">${svg('plusCircle')} Add to playlist</button><button class="mrow" onclick="closeAll();toast('Downloading mix.')">${svg('download')} Download</button>`;
+}
+function likedSheet(){
+  return `<div class="grab"></div><div style="font-size:18px;font-weight:700;margin-bottom:10px">Liked Songs</div>
+  <button class="mrow" onclick="shareTo('Messages')">${svg('share')} Share</button>
+  <button class="mrow" onclick="openSheet('saved')">${svg('plusCircle')} Add to playlist</button>
+  <button class="mrow" onclick="closeAll();toast('Downloading Liked Songs.')">${svg('download')} Download</button>
+  <button class="mrow" onclick="closeAll();openSheet('plsort')">${svg('sort')} Sort</button>`;
+}
+function releasesView(id){
+  const filters=['Albums','Singles and EPs','Featured on'];
+  const rel=(t,s,img,click)=>`<button class="release" onclick="${click}"><div class="thumb ph" style="background-image:url('${img}')"></div><div><div class="t">${t}</div><div class="s">${s}</div></div></button>`;
+  const play=(t,img)=>`playNamed('${t.replace(/'/g,"\\'")}','IV OF SPADES',G.dark,'${img}','','Releases • IV OF SPADES')`;
+  const countdown=rel('TROPICAL DREAM','2026 • Upcoming release',IMG.tropicalcover,"openSub('album','tropical')");
+  const latest=rel('Everybody','2026',IMG.tropicalcover,"openSub('album','tropical')");
+  const albums=rel('Andalucia','2025',IMG.andalucia,"openSub('album','andalucia')")+rel('CLAPCLAPCLAP!','2019',IMG.clap,"openSub('album','clap')");
+  const singles=
+    rel('Susundan','2026',IMG.tropicalcover,"openSub('album','susundan')")+
+    rel('Rollercoaster','2026',IMG.rollercoaster,play('Rollercoaster','rollercoaster'))+
+    rel('Isang Pag-Ibig','2026',IMG.isangpagibig,play('Isang Pag-Ibig','isangpagibig'))+
+    rel('Suliranin','2025',IMG.andalucia,play('Suliranin','andalucia'))+
+    rel('Konsensya','2025',IMG.clap,play('Konsensya','clap'))+
+    rel('Sariling Multo (Sa Panaginip)','2020',IMG.sarilingmulto,play('Sariling Multo (Sa Panaginip)','sarilingmulto'))+
+    rel('Ang Pinagmulan','2020',IMG.angpinagmulan,play('Ang Pinagmulan','angpinagmulan'))+
+    rel('Spotify Jams: OPM Love Songs','2019',IMG.spotifyjams,play('Spotify Jams: OPM Love Songs','spotifyjams'))+
+    rel('Take That Man','2018',IMG.takethatman,play('Take That Man','takethatman'))+
+    rel('Namamasko Po','2018',IMG.namamaskopo,play('Namamasko Po','namamaskopo'))+
+    rel('Sa Kahapon','2018',IMG.sakahapon,play('Sa Kahapon','sakahapon'))+
+    rel('Bata, Dahan-Dahan x Nadarang','2018',IMG.batacollab,play('Bata, Dahan-Dahan x Nadarang','batacollab'))+
+    rel('Bata, Dahan-Dahan!','2018',IMG.batadahan,play('Bata, Dahan-Dahan!','batadahan'))+
+    rel('In My Prison','2018',IMG.inmyprison,play('In My Prison','inmyprison'))+
+    rel('Mundo','2018',IMG.mundo3,"openSub('album','mundo')")+
+    rel('Where Have You Been, My Disco?','2017',IMG.disco,play('Where Have You Been, My Disco?','disco'))+
+    rel('Hey Barbara','2017',IMG.barbara,play('Hey Barbara','barbara'))+
+    rel('Ilaw Sa Daan','2016',IMG.ilaw,play('Ilaw Sa Daan','ilaw'));
+  const featured=rel('Nagbabalik','2019',IMG.nagbabalik,play('Nagbabalik','nagbabalik'))+rel('Pagsibol (Live at The Goldenberg)','2023',IMG.pagsibol,play('Pagsibol (Live at The Goldenberg)','pagsibol'));
+  const f=state.relFilter;
+  const chipRow=f
+    ? `<div class="chips" style="padding:10px 0 6px"><button class="xbtn" aria-label="Clear filter" onclick="clearRelFilter()">${svg('x')}</button><button class="chip on" onclick="clearRelFilter()">${f}</button></div>`
+    : `<div class="chips" style="padding:10px 0 6px">${filters.map(x=>`<button class="chip" onclick="setRelFilter('${x}')">${x}</button>`).join('')}</div>`;
+  let body='';
+  if(f==='Albums') body=`${h2('Release countdown')}${countdown}${h2('Albums')}${albums}`;
+  else if(f==='Singles and EPs') body=`${h2('Latest release')}${latest}${h2('Singles and EPs')}${singles}`;
+  else if(f==='Featured on') body=`${h2('Featured on')}${featured}`;
+  else body=`${h2('Release countdown')}${countdown}${h2('Latest release')}${latest}${h2('Albums')}${albums}${h2('Singles and EPs')}${singles}${h2('Featured on')}${featured}`;
+  return `
+  <div class="relhead"><button class="ib plain" aria-label="Back" onclick="back()">${svg('back')}</button><span class="ttl">Releases</span><span style="width:40px"></span></div>
+  ${chipRow}
+  ${body}`;
+}
+function setRelFilter(f){ state.relFilter=f; render(); document.getElementById('screen').scrollTop=0; }
+function clearRelFilter(){ state.relFilter=''; render(); document.getElementById('screen').scrollTop=0; }
+function chartView(id){
+  const name=id||'Top 50 Philippines';
+  const list=[['Kabisado','IV OF SPADES'],['Mundo','IV OF SPADES'],['Come Inside Of My Heart','IV OF SPADES'],['Dulo Ng Hangganan','IV OF SPADES'],['Aura','IV OF SPADES'],['Tibok','Earl Agustin'],['Janice','Dilaw'],['Mahal Magmahal','Eroembook'],['Panaginip','nicole'],['Nandito Ako','Rob Deniel']];
+  return `
+  <div class="hero" style="background:linear-gradient(160deg,#0f6b4f,#0a2a22)">
+    <div class="top" style="position:relative;z-index:2"><button class="ib dark" aria-label="Back" onclick="back()">${svg('back')}</button><span></span><button class="ib dark" aria-label="More" onclick="openSheet('share')">${svg('more')}</button></div>
+    <div style="font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-top:12px">Music charts</div>
+    <div style="font-size:38px;font-weight:900;line-height:1.02;margin-top:6px">${name}</div>
+    <div class="sub" style="margin-top:8px">The most played songs in the Philippines, updated daily.</div>
+  </div>
+  <div class="row-btns" style="margin-top:12px"><button class="ib plain" aria-label="Add" onclick="toast('Chart saved to Your Library.')">${svg('plusCircle')}</button><button class="ib plain" aria-label="Download" onclick="toast('Downloading chart.')">${svg('download')}</button><span class="sp"></span><button class="ib plain" aria-label="Shuffle" style="color:var(--green)" onclick="toggleShuffle()">${svg('shuffle')}</button><button class="play-g" aria-label="Play" onclick="playNamed('${list[0][0]}','${list[0][1]}',G.green,'','','${name}')">${svg('play','fill')}</button></div>
+  ${list.map((t,i)=>`<div class="trow" style="min-height:56px" onclick="playNamed('${t[0]}','${t[1]}',G.green,'','','${name}')"><span class="num" style="width:18px;color:var(--sub);font-size:15px;align-self:center">${i+1}</span><div class="rnd" style="background:${G.dark}">${t[0][0]}</div><div class="meta"><div class="t">${t[0]}</div><div class="s">${t[1]}</div></div><div class="act">${more({t:t[0],a:t[1],g:G.dark})}</div></div>`).join('')}
+  ${cardRow('You might also like',[{t:'Top Songs Philippines',s:'Playlist • Tugtugin',g:G.green,click:"openSub('chart','Top Songs Philippines')"},{t:'OPM Says Chillax',s:'Playlist • Tugtugin',g:G.teal,click:"openSub('browse','OPM Says Chillax')"},{t:'OPM Favorites',s:'Playlist • Tugtugin',g:G.gold,click:"openSub('browse','OPM Favorites')"}])}`;
+}
+function radioView(id){
+  const r=radios[id]||radios.unique;
+  const play=i=>`playNamed('${r.tracks[i][0]}','${r.tracks[i][1]}',G.gold,'','','${r.t}')`;
+  const also=[
+    ['OPM Favorites','benben','100% Pinoy hits from your favorite artists! Cover: juan ...'],
+    ['OPM Says Chillax','lola','Chill out and relax to the breeziest hits from the Phili...'],
+    ['OPM Rock Hits','spades','OPM Rock Anthems. Cover: Bamboo'],
+    ['Pinoy Open Mic','zild','Pa song request naman diyan!']
+  ];
+  return `
+  <div class="subhead" style="gap:10px">
+    <button class="ib plain" aria-label="Back" onclick="back()">${svg('back')}</button>
+    <span style="flex:1;text-align:center;font-size:18px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.t}</span>
+    <button class="play-g" aria-label="Play ${r.t}" style="width:48px;height:48px" onclick="${play(0)}">${svg('play','fill')}</button>
+  </div>
+  <div class="list" style="margin-top:6px">${r.tracks.map((t,i)=>`<div class="trow" onclick="${play(i)}"><div class="rnd" style="background:${G.dark}">${t[0][0]}</div><div class="meta"><div class="t">${t[0]}</div><div class="s">${t[1]}</div></div><div class="act">${more({t:t[0],a:t[1],g:G.dark})}</div></div>`).join('')}</div>
+  <h2 class="h2" style="margin:26px 0 12px">You might also like</h2>
+  <div class="grid2">${also.map(x=>`<button style="text-align:left;color:var(--text);background:none;border:0" onclick="openSub('browse','${x[0]}')"><div class="cov ph" style="background-image:url('${IMG[x[1]]}');background-color:#2a2a2a"></div><div class="t">${x[0]}</div><div class="s">${x[2]}</div></button>`).join('')}</div>
+  <div style="height:20px"></div>`;
+}
+function browseView(name){
+  const n=String(name||'Browse');
+  const isSpades=/IV OF SPADES/i.test(n);
+  const isThis=/This is/i.test(n);
+  const isRadio=/Radio/i.test(n);
+  const isComplete=/Complete Playlist/i.test(n);
+  const isOpm=/OPM|Pinoy|Top Songs/i.test(n);
+  const hashTracks={
+    '#lovesick':[['Panata','Tothapi','tothapi'],['Janice','Dilaw','janice'],['Isang Pag-ibig','IV OF SPADES','isangpagibig'],['Mahal Magmahal','Eroembook','another'],['Mundo','IV OF SPADES','mundo2'],['Susundan','IV OF SPADES','tropicalcover']],
+    '#delulu':[['Panaginip','NOBITA','nobita'],['Janice','Dilaw','janice'],['Come Inside Of My Heart','IV OF SPADES','clap'],['Dulo Ng Hangganan','IV OF SPADES','clap'],['Aura','IV OF SPADES','andalucia'],['Captivated','IV OF SPADES','clap']],
+    '#eventful':[['Burnout','Sugarfree','burnout'],['Your Universe','Rico Blanco','youruniverse'],['Raining in Manila','Lola Amour','lola'],['Kathang Isip','Ben&Ben','benben'],['Pano','Zack Tabudlo','zack'],['Waltz of Four Left Feet','shirebound','waltz']]
+  };
+  const generic=[['Your Universe','Rico Blanco','youruniverse'],['Kathang Isip','Ben&Ben','benben'],['Raining in Manila','Lola Amour','lola'],['Burnout','Sugarfree','burnout'],['Pano','Zack Tabudlo','zack'],['Janice','Dilaw','janice'],['Panata','Tothapi','tothapi'],['Waltz of Four Left Feet','shirebound','waltz']];
+  let list;
+  if(isSpades) list=spadesPopular.map((p,i)=>({t:p[0],a:'IV OF SPADES',img:p[2],click:`playSpades(${i})`}));
+  else {
+    const raw=hashTracks[n]||generic;
+    list=raw.map(([t,a,img])=>({t,a,img,click:`playNamed('${t.replace(/'/g,"\\'")}','${a.replace(/'/g,"\\'")}',G.warm,'${img}','','Browse')`}));
+  }
+  const cover=isComplete?IMG.spades:isThis?IMG.thisis:isRadio?IMG.radio:isSpades?IMG.spades:/OPM Says Chillax/i.test(n)?IMG.spades:/OPM Favorites/i.test(n)?IMG.benben:isOpm?IMG.benben:null;
+  const first=list[0];
+  const playAll=isSpades?'playSpades(0)':`playNamed('${first.t.replace(/'/g,"\\'")}','${first.a.replace(/'/g,"\\'")}',G.warm,'${first.img}','','Browse')`;
+  const also=[
+    {t:'Andalucia',s:'Album • IV OF SPADES',img:'andalucia',click:"openSub('album','andalucia')"},
+    {t:'Susundan',s:'Single • IV OF SPADES',img:'tropicalcover',click:"openSub('album','susundan')"},
+    {t:'CLAPCLAPCLAP!',s:'Album • IV OF SPADES',img:'clap',click:"openSub('album','clap')"}
+  ];
+  const art=cover?`background-image:url('${cover}');background-color:#2a2a2a`:`background:${isOpm?G.teal:G.warm}`;
+  return `
+  <div class="subhead"><button class="ib plain" aria-label="Back" onclick="back()">${svg('back')}</button><span style="width:36px"></span><button class="ib plain" aria-label="Share" onclick="openSheet('share')">${svg('share')}</button></div>
+  <div style="display:flex;gap:16px;align-items:flex-end;margin:6px 0 14px">
+    <div class="cov ph" style="width:142px;height:142px;border-radius:8px;flex-shrink:0;display:grid;place-items:center;${art}">${cover?'':`<span style="font-size:44px;font-weight:800;color:rgba(255,255,255,.35)">${n.charAt(0)}</span>`}</div>
+    <div style="min-width:0"><div style="font-size:30px;font-weight:900;line-height:1.05;letter-spacing:-.02em">${n}</div><div class="sub" style="margin-top:8px">${isComplete?'Playlist • Fitz Philippines':'Playlist • Tugtugin'}</div></div>
+  </div>
+  <div class="row-btns" style="margin-top:4px">
+    <button class="ib plain" aria-label="Save" onclick="toast('${n} saved to Your Library.')">${svg('plusCircle')}</button>
+    <button class="ib plain" aria-label="Download" onclick="toast('Downloading ${n}.')">${svg('download')}</button>
+    <span class="sp"></span>
+    <button class="ib plain" aria-label="Shuffle" style="color:var(--green)" onclick="toggleShuffle()">${svg('shuffle')}</button>
+    <button class="play-g" aria-label="Play" onclick="${playAll}">${svg('play','fill')}</button>
+  </div>
+  <div class="list" style="margin-top:10px">${list.map((x,i)=>`<div class="trow" onclick="${x.click}"><span class="num" style="width:16px;color:var(--sub);font-size:15px;align-self:center;line-height:1">${i+1}</span><div class="rnd ph" style="background-image:url('${IMG[x.img]}')"></div><div class="meta"><div class="t">${x.t}</div><div class="s">${x.a}</div></div><div class="act">${more({t:x.t,s:x.a,a:x.a,img:x.img})}</div></div>`).join('')}</div>
+  ${cardRow('You might also like',also,false)}`;
+}
+
+/* Editable queue: hold to move, swipe left to remove */
+function queueRows(){
+  if(!state.queue.length) return `<div class="sub" style="padding:24px 0;text-align:center">The queue is empty.</div>`;
+  return state.queue.map((q,i)=>`<div class="qrow" data-i="${i}" style="position:relative;touch-action:none;user-select:none;margin-bottom:6px;border-radius:8px;overflow:hidden">
+      <div class="qred" style="position:absolute;inset:0;background:var(--red);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:flex-end;padding-right:18px;border-radius:8px">Remove</div>
+      <div class="qfront" style="position:relative;background:var(--card2);transition:transform .2s;border-radius:8px">
+        <div class="trow" style="min-height:58px;padding:6px 8px"><div class="rnd" style="background:${q.g}">${q.t[0]}</div><div class="meta"><div class="t">${q.t}</div><div class="s">${q.a}</div></div><button class="ib plain" aria-label="Remove ${q.t}" onclick="event.stopPropagation();removeQueue(${i})">${svg('minus')}</button><span class="act">${svg('drag')}</span></div>
+      </div>
+    </div>`).join('');
+}
+function removeQueue(i){ const it=state.queue.splice(i,1)[0]; toast('Removed '+(it?it.t:'song')+' from queue.'); render(); }
+function moveQueue(from,to){ const [it]=state.queue.splice(from,1); state.queue.splice(to,0,it); render(); }
+function bindQueue(){
+  const list=document.getElementById('qlist'); if(!list) return;
+  list.querySelectorAll('.qrow').forEach(row=>{
+    const front=row.querySelector('.qfront');
+    let id=null, sx=0, sy=0, dx=0, dy=0, mode=null, timer=null;
+    const clear=()=>{ clearTimeout(timer); timer=null; };
+    row.addEventListener('pointerdown', e=>{
+      id=e.pointerId; sx=e.clientX; sy=e.clientY; dx=0; dy=0; mode='pending';
+      try{ row.setPointerCapture(id); }catch(_){}
+      timer=setTimeout(()=>{
+        if(mode!=='pending') return;
+        mode='move';
+        row.style.zIndex=5;
+        front.style.transition='none';
+        front.style.boxShadow='0 10px 24px rgba(0,0,0,.5)';
+        if(navigator.vibrate) navigator.vibrate(15);
+      }, 350);
+    });
+    row.addEventListener('pointermove', e=>{
+      if(e.pointerId!==id) return;
+      dx=e.clientX-sx; dy=e.clientY-sy;
+      if(mode==='pending'){
+        if(Math.abs(dx)>8 && Math.abs(dx)>Math.abs(dy)){ clear(); mode='swipe'; row.classList.add('swipe'); front.style.transition='none'; }
+        else if(Math.abs(dy)>8){ clear(); mode='scroll'; }
+      }
+      if(mode==='swipe') front.style.transform=`translateX(${Math.min(0,dx)}px)`;
+      if(mode==='move') front.style.transform=`translateY(${dy}px)`;
+    });
+    const end=e=>{
+      if(e.pointerId!==id) return;
+      clear();
+      const m=mode; id=null; mode=null;
+      row.classList.remove('swipe');
+      front.style.transition='transform .2s'; front.style.boxShadow=''; row.style.zIndex='';
+      if(m==='swipe' && dx<-120){ removeQueue(+row.dataset.i); return; }
+      if(m==='move'){
+        const from=+row.dataset.i;
+        const rows=[...list.querySelectorAll('.qrow')];
+        const fr=front.getBoundingClientRect(); const mid=fr.top+fr.height/2;
+        let to=from, best=Infinity;
+        rows.forEach((r,i)=>{ if(i===from) return; const b=r.getBoundingClientRect(); const d=Math.abs(b.top+b.height/2-mid); if(d<best){ best=d; to=i; } });
+        if(to!==from){ moveQueue(from,to); return; }
+      }
+      front.style.transform='';
+    };
+    row.addEventListener('pointerup', end);
+    row.addEventListener('pointercancel', end);
+  });
+}
+/* Rendering */
+function renderNav(){
+  const items=[['home','Home','homeFill'],['search','Search','searchFill'],['library','Your Library','libraryFill']];
+  document.getElementById('nav').innerHTML=items.map(([k,l,ic])=>
+    `<button class="${state.tab===k&&!state.sub?'on':''}" onclick="go('${k}')">${svg(ic,'fill')}<span>${l}</span></button>`
+  ).join('')+`<button onclick="openSheet('create')">${svg('plusCircleFill','fill')}<span>Create</span></button>`;
+}
+function renderMini(){
+  const tr=currentTrack();
+  const m=document.getElementById('mini');
+  m.style.background=tr.mini;
+  m.innerHTML=`
+    <div class="bar"><i style="width:9%"></i></div>
+    <div class="rnd ${tr.img?'ph':''}" style="width:44px;height:44px;${tr.img?`background-image:url('${IMG[tr.img]}')`:`background:${tr.g}`}">${tr.img?'':tr.art}</div>
+    <div class="meta"><div class="t" style="font-size:14px">${tr.t}</div><div class="s" style="font-size:12px">${tr.a}</div></div>
+    <button class="ib plain" aria-label="Device" onclick="event.stopPropagation();openSheet('device')">${svg('device')}</button>
+    <button class="ib plain" aria-label="Save" onclick="event.stopPropagation();toggleSaved()" style="${state.saved?'color:var(--green)':''}">${svg(state.saved?'check':'plusCircle')}</button>
+    <button class="ib plain" aria-label="${state.playing?'Pause':'Play'}" onclick="event.stopPropagation();togglePlay()">${svg(state.playing?'pause':'play','fill')}</button>`;
+  m.onclick=openNow;
+}
+function render(){
+  { const seed=state.paletteMode==='album'?(firstColor(trackTint(currentTrack()))||'#1ed760'):'#1ed760'; document.documentElement.style.setProperty('--green',state.paletteMode==='album'?mixHex(seed,'#ffffff',.25):seed); }
+  const scr=document.getElementById('screen'); scr.innerHTML=pageHTML(); scr.classList.toggle('enter',!!state.enter); state.enter=false;
+  scr.onscroll=()=>{ const b=document.getElementById('artistBar'); if(b) b.classList.toggle('solid',scr.scrollTop>150); };
+  { const b=document.getElementById('artistBar'); if(b) b.classList.toggle('solid',scr.scrollTop>150); }
+  renderMini();
+  renderNav();
+  document.getElementById('now').innerHTML=nowHTML();
+  { const tr=currentTrack(); const t=trackTint(tr); document.getElementById('now').style.background=`linear-gradient(180deg,${t} 0%,${mixHex(t,'#121212',.38)} 45%,${mixHex(t,'#121212',.7)} 100%)`; }
+  { const dev=document.getElementById('device'); const r=(state.sub==='album'&&RELEASES[state.subId])||null; dev.style.background=r?`linear-gradient(180deg,${mixHex(releaseTint(r),'#000000',.5)} 0,${releaseTint(r)} 44px,#121212 44px)`:'#121212'; }
+  document.getElementById('now').classList.toggle('open',state.nowOpen);
+  document.getElementById('sheet').innerHTML=sheetHTML(state.sheet||'track');
+  document.getElementById('sheet').classList.toggle('open',!!state.sheet);
+  if(state.sheet==='queue') bindQueue();
+  document.getElementById('drawer').innerHTML=drawerHTML();
+  document.getElementById('drawer').classList.toggle('open',state.drawer);
+  document.getElementById('dialog').innerHTML=dialogHTML();
+  document.getElementById('dialog').classList.toggle('open',state.dialog);
+  document.getElementById('toast').textContent=state.toast;
+  document.getElementById('toast').classList.toggle('open',!!state.toast);
+  document.getElementById('onboard').innerHTML=onboardHTML();
+  document.getElementById('onboard').classList.toggle('open',!!state.onboard);
+  const sn=document.getElementById('st-new');
+  if(sn) sn.classList.toggle('on',!!state.onboard);
+  { const ml=document.getElementById('modeLabel'); if(ml) ml.textContent='Home state: '+HOME_LABEL[homeMode()]; }
+  document.getElementById('scrim').classList.toggle('open',!!(state.sheet||state.drawer||state.dialog));
+}
+function drawerHTML(){
+  return `
+  <div class="pcard"><div class="avatar" style="width:50px;height:50px;font-size:18px">${who().charAt(0).toUpperCase()}</div><div><div class="t" style="font-size:18px;font-weight:700">${who()}</div></div></div>
+  <div class="dlist" style="margin-top:6px">
+    <button onclick="openSub('stats')">${svg('chart')} Listening stats</button>
+    <button onclick="openSub('recents')">${svg('clock')} Recents</button>
+    <button onclick="openSub('settings')">${svg('settings')} Settings and privacy</button>
+  </div>`;
+}
+function cycleCover(){
+  state.newCover=((state.newCover||0)+1)%DIALOG_COVERS.length;
+  render();
+  setTimeout(()=>{ const i=document.getElementById('plname'); if(i){ i.focus(); const v=i.value; i.setSelectionRange(v.length,v.length);} },0);
+}
+function dialogHTML(){
+  const key=DIALOG_COVERS[state.newCover||0];
+  const cv=key?IMG[key]:null;
+  return `
+  <button class="cov-pick ${cv?'ph':''}" onclick="cycleCover()" aria-label="Choose playlist cover" style="${cv?`background-image:url('${cv}')`:''}">${cv?`<span class="cov-badge">${svg('plus')}</span>`:svg('plusCircle')}</button>
+  <div style="font-size:18px;font-weight:800;margin-top:14px">Give your playlist a name</div>
+  <input id="plname" value="${state.dialogName?state.dialogName:'Panata'}" maxlength="40" oninput="state.dialogName=this.value">
+  <div class="btns"><button class="pill" onclick="closeAll()">Cancel</button><button class="green-btn" onclick="createPlaylist()">Create</button></div>`;
+}
+
+/* Actions */
+function go(t){ state.enter=true; state.tab=t; state.sub=null; state.subId=null; state.subStack=[]; state.nowOpen=false; if(t!=='search'){ state.searchFocus=false; state.q=''; state.submitted=false; } render(); document.getElementById('screen').scrollTop=0; }
+function go2(s){ if(state.sub) state.subStack.push({sub:state.sub,subId:state.subId}); state.sub=s; state.sheet=null; render(); document.getElementById('screen').scrollTop=0; }
+function openSub(kind,id){ if(state.sub) state.subStack.push({sub:state.sub,subId:state.subId}); state.enter=true; state.sub=kind; state.subId=id||null; state.sheet=null; render(); document.getElementById('screen').scrollTop=0; }
+function back(){ state.enter=true; const prev=state.subStack.pop(); if(prev){ state.sub=prev.sub; state.subId=prev.subId; } else { state.sub=null; state.subId=null; } render(); }
+function typeQ(v){
+  state.q=v; state.submitted=false;
+  refreshSearch();
+  const inp=document.getElementById('q');
+  if(inp && inp.value!==v) inp.value=v;
+}
+function submitQ(v){ state.q=v; state.submitted=true; const inp=document.getElementById('q'); if(inp){ inp.value=v; inp.blur(); } refreshSearch(); }
+function setChip(i){ state.chip=i; render(); }
+function setLibChip(i){ state.libChip=i; render(); }
+function togglePlay(){ state.playing=!state.playing; render(); }
+function toggleShuffle(){ state.shuffle=!state.shuffle; render(); }
+function toggleRepeat(){ state.repeat=!state.repeat; render(); }
+function toggleSaved(){ state.saved=!state.saved; if(state.saved) logAct('like',artistOfTrack(state.track)); if(state.saved&&!state.firstLikeShown){ state.firstLikeShown=true; state.sheet='firstlike'; } toast(state.saved?'Added to Liked Songs.':'Removed from Liked Songs.'); render(); }
+function toggleDownload(){
+  if(state.downloadState==='downloading') return;
+  if(state.downloadState==='done'){ toast('Song downloaded.'); return; }
+  state.downloadState='downloading'; toast('Downloading '+currentTrack().t+'.'); render();
+  setTimeout(()=>{ state.downloadState='done'; toast('Song downloaded.'); render(); },2200);
+}
+function cycleDownloadState(){ state.downloadState=state.downloadState==='idle'?'downloading':state.downloadState==='downloading'?'done':'idle'; render(); }
+function cyclePalette(){ state.paletteMode=state.paletteMode==='green'?'album':'green'; render(); }
+function toggleReleaseSaved(id){ state.savedReleases[id]=!state.savedReleases[id]; toast(state.savedReleases[id]?'Added to Your Library.':'Removed from Your Library.'); render(); }
+function toggleLyricsOn(){ state.lyricsOn=!state.lyricsOn; render(); }
+function toggleLyricsFull(){ state.lyricsFull=!state.lyricsFull; render(); }
+function setLyric(i){ state.activeLyric=i; render(); }
+function toggleFollow(id){ state.following[id]=!state.following[id]; render(); }
+function toggleSaver(){ state.dataSaver=!state.dataSaver; render(); }
+function togglePriv(){ state.priv=!state.priv; render(); }
+function toggleList(n){ state.inList[n]=!state.inList[n]; render(); }
+function openSheet(k){ state.sheet=k; render(); }
+function openNow(){ state.nowOpen=true; render(); }
+function closeNow(){ state.nowOpen=false; render(); }
+function openDrawer(){ state.drawer=true; render(); }
+function openDialog(){ state.dialog=true; state.sheet=null; render(); }
+function cyclePlCover(){
+  const cur=state.plCover||'tothapi';
+  state.plCover=COVER_KEYS[(COVER_KEYS.indexOf(cur)+1)%COVER_KEYS.length];
+  state.sheet=null; toast('Playlist cover updated.'); render();
+}
+function resetPlCover(){ state.plCover='tothapi'; state.sheet=null; toast('Cover reset to default.'); render(); }
+function createPlaylist(){
+  const inp=document.getElementById('plname');
+  const name=(inp&&inp.value)||state.dialogName||'Panata';
+  const key=DIALOG_COVERS[state.newCover||0];
+  state.inList[name]=true; state.dialog=false; state.sheet=null; state.dialogName='';
+  if(key) libRows.unshift({t:name,s:'Playlist • kaaru',img:key,click:"openSub('playlist')"});
+  else libRows.unshift({t:name,s:'Playlist • kaaru',g:G.warm,txt:(name[0]||'P').toUpperCase(),click:"openSub('playlist')"});
+  toast('Playlist "'+name+'" created.'); render();
+}
+function toast(msg){ state.toast=msg; clearTimeout(toastTimer); toastTimer=setTimeout(()=>{state.toast='';render();},1800); }
+function closeAll(){ state.sheet=null; state.drawer=false; state.dialog=false; render(); }
+
+/* Guided replay of the recorded app flow, plus one-click state jumps. */
+let flowTimer=null;
+function flowLabel(text){ const el=document.getElementById('flowLabel'); if(el) el.textContent='Flow: '+text; }
+function stopFlow(){ if(flowTimer) clearTimeout(flowTimer); flowTimer=null; flowLabel('idle'); }
+function runFlow(){
+  stopFlow();
+  const steps=[
+    ['Onboarding',()=>setNewUser(true)],
+    ['Enter name',()=>{ state.name='Tugtugin'; render(); }],
+    ['Pick artists',()=>openOnboard(1)],
+    ['Select artists',()=>{ DEFAULT_PICKS.forEach(id=>state.obPicked[id]=true); render(); }],
+    ['Great picks',()=>confirmOnboard()],
+    ['Start listening',()=>startListening()],
+    ['Home',()=>go('home')],
+    ['Search',()=>go('search')],
+    ['Search query',()=>{ typeQ('iv'); submitQ('iv'); }],
+    ['Albums chip',()=>setChip(1)],
+    ['Library',()=>go('library')],
+    ['By you',()=>{ setLibChip(0); setLibSub('you'); }],
+    ['Open playlist',()=>openSub('playlist')],
+    ['Select tracks',()=>toggleSelectMode()],
+    ['Player',()=>{ closeAll(); back(); openNow(); }],
+    ['Full lyrics',()=>toggleLyricsFull()],
+    ['Close player',()=>{ toggleLyricsFull(); closeNow(); }],
+    ['Personalized home',()=>{ go('home'); setHomeMode('personalized'); }]
+  ];
+  let i=0;
+  const tick=()=>{
+    if(i>=steps.length){ flowLabel('finished'); flowTimer=null; return; }
+    flowLabel(steps[i][0]);
+    try{ steps[i][1](); }catch(e){ flowLabel('error: '+e.message); flowTimer=null; return; }
+    i++;
+    flowTimer=setTimeout(tick,1200);
+  };
+  tick();
+}
+function jumpTo(v){
+  if(!v) return;
+  stopFlow();
+  const [kind,arg]=v.split(':');
+  state.onboard=false;
+  state.nowOpen=false;
+  if(kind!=='lyrics') state.lyricsFull=false;
+  if(kind==='tab') go(arg);
+  else if(kind==='onboard'){ go('home'); openOnboard(Number(arg)); }
+  else if(kind==='player'){ closeAll(); openNow(); }
+  else if(kind==='lyrics'){ closeAll(); openNow(); if(!state.lyricsFull) toggleLyricsFull(); }
+  else if(kind==='sub'){
+    closeAll();
+    const sub=arg==='release'?'album':arg;
+    const id=sub==='album'?(arg==='release'?'janice':'andalucia'):sub==='artist'?'spades':sub==='radio'?'zild':sub==='mix'?'spades':sub==='chart'?'top':sub==='browse'?'moods':null;
+    openSub(sub,id);
+  }
+  else if(kind==='sheet'){ closeAll(); openSheet(arg); }
+  const jump=document.getElementById('jump'); if(jump) jump.value='';
+}
+function openTrackMenu(i){ const t=menuTracks[i]; if(!t) return; state.sheetTrack=t; state.sheet='track'; render(); }
+function addToQueue(){
+  const t=state.sheetTrack||currentTrack();
+  state.queue.push({t:t.t,a:t.a||t.s||'',img:t.img,g:t.g||G.dark});
+  state.sheet=null; toast('Added to queue.'); render();
+}
+function goToAlbum(){
+  const t=state.sheetTrack||currentTrack();
+  const name=(t.t||'').toLowerCase();
+  state.sheet=null;
+  if(name.includes('andalucia')) openSub('album','andalucia');
+  else if(name.includes('janice')) openSub('album','janice');
+  else if(name.includes('tropical')) openSub('album','tropical');
+  else openSub('album','susundan');
+}
+function goToArtist(){
+  const t=state.sheetTrack||currentTrack();
+  const a=(t.a||t.s||'').toLowerCase();
+  state.sheet=null;
+  const hit=OPM.find(x=>a.includes(x.n.toLowerCase()));
+  if(a.includes('iv of spades')) openSub('artist','spades');
+  else if(a.includes('tothapi')) openSub('artist','tothapi');
+  else if(hit) openSub('artist',hit.id);
+  else toast('Artist page is not available for this track.');
+}
+function stepTrack(dir){
+  const keys=Object.keys(tracks);
+  const i=Math.max(0,keys.indexOf(state.track));
+  state.track=keys[(i+dir+keys.length)%keys.length];
+  state.customTrack=null; state.playing=true; render();
+}
+function nextTrack(){ stepTrack(1); }
+function prevTrack(){ stepTrack(-1); }
+function setDevice(d){ state.device=d; state.sheet=null; toast('Playing on '+d+'.'); render(); }
+function setPlSort(k){ state.plSort=k; state.sheet=null; render(); }
+function setLibSort(k){ state.libSort=k; state.sheet=null; render(); }
+function toggleLibGrid(){ state.libGrid=!state.libGrid; render(); }
+function togglePrivatePl(){ state.privatePl=!state.privatePl; render(); }
+function saveEdit(){ back(); toast('Playlist updated.'); }
+function selectFromEdit(){ state.selectMode=true; state.sub='playlist'; state.subId=null; render(); document.getElementById('screen').scrollTop=0; }
+function removeFromPlaylist(t){ state.plTracks=state.plTracks.filter(p=>p.t!==t); toast('Removed '+t+' from this playlist.'); render(); }
+function saveName(){ back(); toast('Name and details saved.'); }
+function deletePlaylist(){
+  libRows=libRows.filter(r=>r.t!=='Panata');
+  state.sub=null; state.subId=null; state.tab='library'; toast('Playlist deleted.'); render();
+}
+function clearRecents(){ state.recentsCleared=true; toast('Recent searches cleared.'); render(); }
+function hideRecent(t){ state.hiddenRecents[t]=true; render(); }
+function shareTo(n){ state.sheet=null; toast('Shared to '+n+'.'); render(); }
+
+/* Cold start: the app opens in onboarding, never on Home. */
+state.onboard=true; state.obStep=0;
+render();
+</script>
+</body>
+</html>
