@@ -2,6 +2,7 @@
 
 package com.metrolist.shared.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,7 +25,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
@@ -45,23 +49,35 @@ fun GenreCard(
     onClick: () -> Unit,
     shape: Shape,
     modifier: Modifier = Modifier,
+    thumbnail: String? = null,
 ) {
+    val hue = ((title.hashCode() and 0xFFFF).toFloat() / 65535f) * 360f
+    val fallback = Color.hsv(hue, 0.45f, 0.38f)
     Surface(
         onClick = onClick,
         modifier = modifier.height(52.dp),
         shape = shape,
-        color = MaterialTheme.colorScheme.secondaryContainer,
+        color = fallback,
         tonalElevation = 1.dp,
     ) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.CenterStart,
-        ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            AsyncImage(
+                url = thumbnail,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop,
+                error = ColorPainter(fallback),
+            )
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.55f)))),
+            )
             Text(
                 text = title,
-                modifier = Modifier.padding(horizontal = 13.dp),
+                modifier = Modifier.padding(horizontal = 13.dp).align(Alignment.CenterStart),
                 style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Medium,
+                fontWeight = FontWeight.Bold,
+                color = Color.White,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

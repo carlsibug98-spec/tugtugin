@@ -1119,7 +1119,7 @@ private fun ArtistActionRow(
                             contentPadding = PaddingValues(horizontal = 16.dp),
                         ) {
                             Icon(
-                                imageVector = if (isSubscribed) MetrolistIcons.Filled.Favorite else MetrolistIcons.Outlined.FavoriteBorder,
+                                imageVector = if (isSubscribed) MetrolistIcons.Filled.Check else MetrolistIcons.Filled.AddCircle,
                                 contentDescription = null,
                                 modifier = Modifier.size(18.dp),
                             )

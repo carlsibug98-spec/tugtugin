@@ -1166,6 +1166,7 @@ private fun MoodsItem(
 ) {
     GenreCard(
         title = item.title,
+        thumbnail = (item as? BrowseItem)?.displayThumbnailUrl,
         onClick = { if (isItemEnabled(item)) onItemClick(item) },
         shape =
             RoundedCornerShape(

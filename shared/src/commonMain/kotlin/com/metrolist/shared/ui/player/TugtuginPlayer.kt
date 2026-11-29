@@ -43,6 +43,7 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_download
 import com.metrolist.shared.generated.resources.add_to_favorites
 import com.metrolist.shared.generated.resources.add_to_playlist
+import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.collapse
 import com.metrolist.shared.generated.resources.device_connect_picker_title
 import com.metrolist.shared.generated.resources.lyrics_preview
@@ -71,6 +72,7 @@ internal fun TugtuginPlayerHeader(
     onClose: () -> Unit,
     onShowMenu: () -> Unit,
     modifier: Modifier = Modifier,
+    useBackIcon: Boolean = false,
 ) {
     Row(
         modifier = modifier.fillMaxWidth().height(48.dp),
@@ -78,8 +80,13 @@ internal fun TugtuginPlayerHeader(
     ) {
         IconButton(onClick = onClose, modifier = Modifier.size(44.dp)) {
             Icon(
-                imageVector = MetrolistIcons.Outlined.KeyboardArrowDown,
-                contentDescription = stringResource(Res.string.collapse),
+                imageVector =
+                    if (useBackIcon) {
+                        MetrolistIcons.AutoMirrored.Filled.ArrowBack
+                    } else {
+                        MetrolistIcons.Outlined.KeyboardArrowDown
+                    },
+                contentDescription = stringResource(if (useBackIcon) Res.string.back else Res.string.collapse),
                 tint = TugtuginColors.Text,
                 modifier = Modifier.size(24.dp),
             )
@@ -174,7 +181,7 @@ internal fun TugtuginPlayerActions(
         }
         IconButton(onClick = onLikeClick, modifier = Modifier.size(40.dp)) {
             Icon(
-                imageVector = if (isLiked) MetrolistIcons.Filled.Check else MetrolistIcons.Filled.AddCircle,
+                imageVector = if (isLiked) MetrolistIcons.Filled.Favorite else MetrolistIcons.Outlined.FavoriteBorder,
                 contentDescription =
                     stringResource(if (isLiked) Res.string.remove_from_favorites else Res.string.add_to_favorites),
                 tint = if (isLiked) TugtuginColors.Green else TugtuginColors.Text,

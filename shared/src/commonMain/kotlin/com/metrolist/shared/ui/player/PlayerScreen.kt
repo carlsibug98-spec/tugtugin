@@ -1569,6 +1569,7 @@ fun PlayerScreen(
                                                         hapticManager.perform(HapticEvent.PRESS)
                                                         viewModel.setLyricsVisible(false)
                                                     },
+                                                    useBackIcon = true,
                                                     onShowMenu = {
                                                         hapticManager.perform(HapticEvent.PRESS)
                                                         showPlayerMenu = true

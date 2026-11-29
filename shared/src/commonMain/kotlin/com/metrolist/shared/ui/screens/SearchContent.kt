@@ -77,6 +77,7 @@ import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -623,26 +624,27 @@ private fun BrowseGenreTile(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val hue = ((item.title.hashCode() and 0xFFFF).toFloat() / 65535f) * 360f
+    val fallback = Color.hsv(hue, 0.45f, 0.38f)
     Box(
         modifier =
             modifier
                 .height(86.dp)
                 .clip(RoundedCornerShape(10.dp))
-                .background(TugtuginColors.CardRaised)
+                .background(fallback)
                 .clickable(onClick = onClick),
     ) {
-        if (item.thumbnail != null) {
-            AsyncImage(
-                url = item.displayThumbnailUrl,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop,
-            )
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.55f)))),
-            )
-        }
+        AsyncImage(
+            url = item.displayThumbnailUrl,
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Crop,
+            error = ColorPainter(fallback),
+        )
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.55f)))),
+        )
         Text(
             text = item.title,
             style = MaterialTheme.typography.titleMedium,
