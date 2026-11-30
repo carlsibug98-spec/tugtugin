@@ -709,14 +709,13 @@ private fun <T> SlimNavigationBarContent(
     itemModifier: @Composable (T) -> Modifier,
     isCompact: Boolean,
 ) {
-    val barColor = Color.Black.copy(alpha = 0.2f)
     ShortNavigationBar(
         modifier =
             Modifier
-                .background(barColor)
+                .background(containerColor)
                 .windowInsetsPadding(ShortNavigationBarDefaults.windowInsets)
                 .height(56.dp),
-        containerColor = barColor,
+        containerColor = containerColor,
         windowInsets = WindowInsets(0),
         arrangement =
             if (isCompact) {
