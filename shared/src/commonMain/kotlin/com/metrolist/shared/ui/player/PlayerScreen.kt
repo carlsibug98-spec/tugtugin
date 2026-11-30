@@ -72,8 +72,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.DropdownMenuItem
@@ -670,7 +668,6 @@ fun PlayerScreen(
 
     val playerType = Settings.shared.playerType
     val downloadSongs = platform.rememberSongDownloader()
-    val addToPlaylistSongs = platform.rememberPlaylistAdder()
     val downloadedSongIds = LocalDownloadedSongIds.current
     val displayedSongId = uiState.currentSong?.id
     val isDisplayedSongDownloaded = displayedSongId != null && displayedSongId in downloadedSongIds
@@ -1536,8 +1533,12 @@ fun PlayerScreen(
                                 AnimatedContent(
                                     targetState = uiState.isLyricsVisible,
                                     transitionSpec = {
-                                        fadeIn(animationSpec = tween(400, delayMillis = 90))
-                                            .togetherWith(fadeOut(animationSpec = tween(400)))
+                                        if (tugtuginPortraitPlayer) {
+                                            fadeIn(animationSpec = snap()).togetherWith(fadeOut(animationSpec = snap()))
+                                        } else {
+                                            fadeIn(animationSpec = tween(400, delayMillis = 90))
+                                                .togetherWith(fadeOut(animationSpec = tween(400)))
+                                        }
                                     },
                                     label = "lyricsToggle",
                                     modifier =
@@ -2303,10 +2304,6 @@ fun PlayerScreen(
                                                     hapticManager.toggle(!isLiked)
                                                     toggleDisplayedLike()
                                                 },
-                                                onAddToPlaylist = {
-                                                    hapticManager.perform(HapticEvent.PRESS)
-                                                    uiState.currentSong?.let { song -> addToPlaylistSongs(listOf(song.toSongItem())) }
-                                                },
                                                 onDownloadClick = {
                                                     hapticManager.perform(HapticEvent.PRESS)
                                                     downloadDisplayedSong()
@@ -2359,26 +2356,6 @@ fun PlayerScreen(
                                     exit = canvasControlsExit,
                                 ) {
                                     Column {
-                                        if (tugtuginPortraitLyrics) {
-                                            Button(
-                                                onClick = shareDisplayedSong,
-                                                colors =
-                                                    ButtonDefaults.buttonColors(
-                                                        containerColor = Color.White,
-                                                        contentColor = Color.Black,
-                                                    ),
-                                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                                                shape = RoundedCornerShape(50),
-                                            ) {
-                                                Icon(
-                                                    imageVector = MetrolistIcons.Outlined.Share,
-                                                    contentDescription = null,
-                                                    modifier = Modifier.size(18.dp),
-                                                )
-                                                Spacer(Modifier.width(6.dp))
-                                                Text(stringResource(Res.string.share))
-                                            }
-                                        }
                                         Spacer(
                                             modifier =
                                                 Modifier.height(
@@ -2506,7 +2483,7 @@ fun PlayerScreen(
                                                         isPlaying = isPlaying,
                                                         isLoading = isPlaybackLoading && contentActive,
                                                         isShuffleOn = isShuffleOn,
-                                                        isSleepTimerActive = sleepTimerState.isActive,
+                                                        repeatMode = repeatMode,
                                                         onToggleShuffle = {
                                                             hapticManager.perform(HapticEvent.PRESS)
                                                             if (!isListenTogetherGuest) viewModel.toggleShuffle()
@@ -2528,9 +2505,9 @@ fun PlayerScreen(
                                                             hapticManager.perform(HapticEvent.PRESS)
                                                             viewModel.next()
                                                         },
-                                                        onSleepTimer = {
+                                                        onToggleRepeat = {
                                                             hapticManager.perform(HapticEvent.PRESS)
-                                                            showSleepTimerDialog = true
+                                                            viewModel.toggleRepeat()
                                                         },
                                                         modifier = Modifier.fillMaxWidth(),
                                                         minimalLyricsMode = tugtuginPortraitLyrics,

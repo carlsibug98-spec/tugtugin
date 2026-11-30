@@ -42,7 +42,6 @@ import androidx.compose.ui.unit.sp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_download
 import com.metrolist.shared.generated.resources.add_to_favorites
-import com.metrolist.shared.generated.resources.add_to_playlist
 import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.collapse
 import com.metrolist.shared.generated.resources.device_connect_picker_title
@@ -55,10 +54,10 @@ import com.metrolist.shared.generated.resources.playing_from
 import com.metrolist.shared.generated.resources.previous
 import com.metrolist.shared.generated.resources.queue
 import com.metrolist.shared.generated.resources.remove_from_favorites
+import com.metrolist.shared.generated.resources.repeat
 import com.metrolist.shared.generated.resources.share
 import com.metrolist.shared.generated.resources.show_lyrics
 import com.metrolist.shared.generated.resources.shuffle
-import com.metrolist.shared.generated.resources.sleep_timer
 import com.metrolist.shared.generated.resources.song_downloaded
 import com.metrolist.shared.model.LyricsEntry
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -131,7 +130,6 @@ internal fun TugtuginPlayerActions(
     isLiked: Boolean,
     onLikeClick: () -> Unit,
     onDownloadClick: () -> Unit,
-    onAddToPlaylist: () -> Unit,
     modifier: Modifier = Modifier,
     downloadProgress: Float? = null,
     isDownloaded: Boolean = false,
@@ -171,17 +169,9 @@ internal fun TugtuginPlayerActions(
                 }
             }
         }
-        IconButton(onClick = onAddToPlaylist, modifier = Modifier.size(40.dp)) {
-            Icon(
-                imageVector = MetrolistIcons.Filled.AddCircle,
-                contentDescription = stringResource(Res.string.add_to_playlist),
-                tint = TugtuginColors.Text,
-                modifier = Modifier.size(22.dp),
-            )
-        }
         IconButton(onClick = onLikeClick, modifier = Modifier.size(40.dp)) {
             Icon(
-                imageVector = if (isLiked) MetrolistIcons.Filled.Favorite else MetrolistIcons.Outlined.FavoriteBorder,
+                imageVector = if (isLiked) MetrolistIcons.Filled.Favorite else MetrolistIcons.Filled.AddCircle,
                 contentDescription =
                     stringResource(if (isLiked) Res.string.remove_from_favorites else Res.string.add_to_favorites),
                 tint = if (isLiked) TugtuginColors.Green else TugtuginColors.Text,
@@ -196,12 +186,12 @@ internal fun TugtuginPlayerControls(
     isPlaying: Boolean,
     isLoading: Boolean,
     isShuffleOn: Boolean,
-    isSleepTimerActive: Boolean,
+    repeatMode: Int,
     onToggleShuffle: () -> Unit,
     onPrevious: () -> Unit,
     onTogglePlay: () -> Unit,
     onNext: () -> Unit,
-    onSleepTimer: () -> Unit,
+    onToggleRepeat: () -> Unit,
     modifier: Modifier = Modifier,
     minimalLyricsMode: Boolean = false,
 ) {
@@ -251,10 +241,15 @@ internal fun TugtuginPlayerControls(
                 onClick = onNext,
             )
             TugtuginPlayerSideButton(
-                icon = MetrolistIcons.Outlined.Timer,
-                contentDescription = stringResource(Res.string.sleep_timer),
-                active = isSleepTimerActive,
-                onClick = onSleepTimer,
+                icon =
+                    when (repeatMode) {
+                        1 -> MetrolistIcons.Filled.RepeatOne
+                        2 -> MetrolistIcons.Filled.Repeat
+                        else -> MetrolistIcons.Outlined.Repeat
+                    },
+                contentDescription = stringResource(Res.string.repeat),
+                active = repeatMode != 0,
+                onClick = onToggleRepeat,
             )
         }
     }
@@ -338,9 +333,7 @@ internal fun TugtuginLyricsPreview(
     val position by currentPosition.collectAsState()
     val activeIndex = lyrics.indexOfLast { it.time <= position }.coerceAtLeast(0)
     val lines =
-        listOfNotNull(lyrics.getOrNull(activeIndex), lyrics.getOrNull(activeIndex + 1))
-            .map { it.text }
-            .filter { it.isNotBlank() }
+        (activeIndex - 1..activeIndex + 3).mapNotNull { index -> lyrics.getOrNull(index) }
     if (lines.isEmpty()) return
 
     Column(
@@ -362,16 +355,17 @@ internal fun TugtuginLyricsPreview(
                 ),
             color = TugtuginColors.Text,
         )
-        lines.forEachIndexed { index, line ->
+        lines.forEach { line ->
+            val isActive = line === lyrics.getOrNull(activeIndex)
             Text(
-                text = line,
+                text = line.text,
                 style =
                     MaterialTheme.typography.titleMedium.copy(
                         fontSize = 17.sp,
                         lineHeight = 22.sp,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = if (isActive) FontWeight.ExtraBold else FontWeight.Bold,
                     ),
-                color = TugtuginColors.Text.copy(alpha = if (index == 0) 0.92f else 0.6f),
+                color = TugtuginColors.Text.copy(alpha = if (isActive) 1f else 0.6f),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
