@@ -1102,18 +1102,6 @@ fun PlayerScreen(
                                 },
                             ),
                         )
-                        uiState.currentSong?.let { song ->
-                            add(
-                                PlayerMenuAction(
-                                    icon = MetrolistIcons.Filled.AddCircle,
-                                    title = stringResource(Res.string.add_to_playlist),
-                                    onClick = {
-                                        showPlayerMenu = false
-                                        addToPlaylistSongs(listOf(song.toSongItem()))
-                                    },
-                                ),
-                            )
-                        }
                         add(
                             PlayerMenuAction(
                                 icon = MetrolistIcons.AutoMirrored.Outlined.QueueMusic,
